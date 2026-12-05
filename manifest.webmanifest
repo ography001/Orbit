@@ -1,8 +1,0 @@
-{
-  "name": "Orbit",
-  "short_name": "Orbit",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#FFF6EB",
-  "theme_color": "#FFF6EB"
-}
