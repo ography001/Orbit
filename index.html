@@ -1351,7 +1351,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithRedirect, getRedirectResult,
       setPersistence, browserLocalPersistence,
       createUserWithEmailAndPassword, signInWithEmailAndPassword,
       signInAnonymously, signInWithCustomToken, signOut, onAuthStateChanged, deleteUser
@@ -1361,6 +1361,10 @@
       deleteDoc, onSnapshot, collection, query, where, getDocs, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { getMessaging, getToken, deleteToken, isSupported as fcmSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
+
+    // Running inside the Android app (Capacitor)?
+    const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const NATIVE = () => (window.Capacitor && window.Capacitor.Plugins) || {};
 
     window.addEventListener('unhandledrejection', (e) => {
       if (e.reason && String(e.reason).includes('analytics')) {
@@ -2374,9 +2378,18 @@
       const btn = document.getElementById('google-signin-btn');
       btn.disabled = true;
       try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const cred = await signInWithPopup(auth, provider);
+        let cred;
+        if (IS_NATIVE && NATIVE().FirebaseAuthentication) {
+          // Android app: use the phone's own Google account picker
+          const r = await NATIVE().FirebaseAuthentication.signInWithGoogle();
+          const idToken = r && r.credential && r.credential.idToken;
+          if (!idToken) throw new Error('Google sign-in was cancelled.');
+          cred = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+        } else {
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          cred = await signInWithPopup(auth, provider);
+        }
         await proceedToStep2(cred.user);
       } catch (err) {
         if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
@@ -3123,7 +3136,7 @@
     /* ========================================================================
        NOTIFICATIONS (service worker + Firebase Cloud Messaging) & WALL VIDEO
        ======================================================================== */
-    const notifOn = () => ('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('orbit_notif_on') === '1';
+    const notifOn = () => IS_NATIVE ? localStorage.getItem('orbit_notif_on') === '1' : ('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('orbit_notif_on') === '1';
 
     async function registerOrbitSW() {
       if (!('serviceWorker' in navigator)) return null;
@@ -3138,6 +3151,7 @@
 
     async function showSystemNotification(title, body, tag) {
       if (!notifOn()) return;
+      if (IS_NATIVE) return; // the Android app gets real push notifications instead
       const opts = { body, tag: tag || 'orbit', renotify: true, vibrate: [120, 60, 120], data: { url: './' } };
       try {
         const reg = swReg || (await registerOrbitSW());
@@ -3146,7 +3160,37 @@
       try { new Notification(title, opts); } catch (e) {}
     }
 
+    async function enableNativePush() {
+      const PN = NATIVE().PushNotifications;
+      if (!PN || !cloud()) return false;
+      try {
+        let p = await PN.checkPermissions();
+        if (p.receive !== 'granted') p = await PN.requestPermissions();
+        if (p.receive !== 'granted') return 'denied';
+        const token = await new Promise((resolve) => {
+          let done = false;
+          PN.addListener('registration', (t) => { if (!done) { done = true; resolve(t.value); } });
+          PN.addListener('registrationError', () => { if (!done) { done = true; resolve(null); } });
+          PN.register();
+          setTimeout(() => { if (!done) { done = true; resolve(null); } }, 15000);
+        });
+        if (!token) return false;
+        localStorage.setItem('orbit_fcm_token', token);
+        await setDoc(acctRef(), { pushTokens: arrayUnion(token) }, { merge: true });
+        return true;
+      } catch (e) { console.warn('Native push failed:', e); return false; }
+    }
+    if (IS_NATIVE && NATIVE().PushNotifications) {
+      // Tapping a notification just opens Orbit; show a toast if one arrives while open
+      try {
+        NATIVE().PushNotifications.addListener('pushNotificationReceived', (n) => {
+          try { showToast(n.title || 'Orbit', n.body || '', 'bell-ring'); playChime('pulse'); } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
     async function enablePush() {
+      if (IS_NATIVE) return enableNativePush();
       try {
         if (!cloud() || !fbApp || !VAPID_KEY || VAPID_KEY.startsWith('PASTE')) return false;
         if (!(await fcmSupported())) return false;
@@ -3162,7 +3206,8 @@
 
     async function disablePush() {
       const t = localStorage.getItem('orbit_fcm_token');
-      try { if (fbApp) await deleteToken(getMessaging(fbApp)); } catch (e) {}
+      if (IS_NATIVE) { try { await NATIVE().PushNotifications?.unregister(); } catch (e) {} }
+      else { try { if (fbApp) await deleteToken(getMessaging(fbApp)); } catch (e) {} }
       try { if (cloud() && t) await updateDoc(acctRef(), { pushTokens: arrayRemove(t) }); } catch (e) {}
       localStorage.removeItem('orbit_fcm_token');
     }
@@ -3170,6 +3215,11 @@
     function refreshNotifUI() {
       const lab = document.getElementById('notif-state-label'), line = document.getElementById('notif-status-line');
       if (!lab) return;
+      if (IS_NATIVE) {
+        lab.textContent = notifOn() ? 'On' : 'Off';
+        line.textContent = notifOn() ? 'You will be notified of pulses, vibes, drops and locations, even when Orbit is closed.' : 'Turn on to get pulses, vibes, drops and locations as phone notifications.';
+        return;
+      }
       const blocked = ('Notification' in window) && Notification.permission === 'denied';
       lab.textContent = !('Notification' in window) ? 'N/A' : blocked ? 'Blocked' : notifOn() ? 'On' : 'Off';
       const pushReady = !!localStorage.getItem('orbit_fcm_token');
@@ -3185,6 +3235,14 @@
         localStorage.setItem('orbit_notif_on', '0');
         await disablePush(); refreshNotifUI();
         showToast('Notifications Off', 'You will only get in-app alerts.', 'bell-off');
+        return;
+      }
+      if (IS_NATIVE) {
+        const r = await enableNativePush();
+        if (r === 'denied') { refreshNotifUI(); showToast('Notifications blocked', 'Allow notifications for Orbit in your phone settings.', 'bell-off'); return; }
+        localStorage.setItem('orbit_notif_on', '1');
+        refreshNotifUI(); playChime('pulse');
+        showToast('Notifications On', r ? 'You will be notified even when Orbit is closed.' : 'Could not reach the notification service. Try again later.', 'bell-ring');
         return;
       }
       if (!('Notification' in window)) {
@@ -3205,21 +3263,12 @@
     };
     window.requestBrowserNotifications = window.toggleNotifications;
 
-    // After deploying the Cloudflare Worker, paste its URL here (see push-worker/SETUP.md)
-    const PUSH_WORKER_URL = 'https://orbi-push.raphaelblaze586.workers.dev/';
-
     async function emitPush(type, title, body) {
       if (!cloud() || !appState.me.roomCode) return;
       try {
-        const evRef = await addDoc(collection(db, ...DATA(), 'orbit_events'), {
+        await addDoc(collection(db, ...DATA(), 'orbit_events'), {
           room: appState.me.roomCode, type, fromUid: appState.me.uid, title, body, createdAt: Date.now()
         });
-        if (PUSH_WORKER_URL && currentUser && typeof currentUser.getIdToken === 'function') {
-          currentUser.getIdToken().then((tok) => fetch(PUSH_WORKER_URL, {
-            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
-            body: JSON.stringify({ eventId: evRef.id })
-          })).catch(() => {});
-        }
       } catch (e) { console.warn('Push event failed:', e); }
     }
 
