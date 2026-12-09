@@ -1,0 +1,93 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  APP_NAME: "Orbit"
+  APP_ID: "com.orbit.app"
+  # Option A (recommended if your app has a server/login/database):
+  # put your live website address here and the APK opens it.
+  APP_URL: "https://ography001.github.io/Orbit/"                      # e.g. https://my-chat-app.example.com
+  # Option B: leave APP_URL empty and the APK bundles your built site.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Check Firebase files are in the repo
+        run: |
+          test -f google-services.json || { echo "::error::google-services.json is missing from the repo root"; exit 1; }
+          test -f orbit-debug.keystore || { echo "::error::orbit-debug.keystore is missing from the repo root"; exit 1; }
+
+      - name: Install and build the web app
+        run: |
+          if [ -f package-lock.json ]; then npm ci; elif [ -f package.json ]; then npm install; fi
+          if [ -f package.json ] && grep -q '"build"' package.json; then npm run build; fi
+
+      - name: Find the built website folder
+        run: |
+          for d in dist build out www public .; do
+            if [ -f "$d/index.html" ]; then echo "WEB_DIR=$d" >> $GITHUB_ENV; echo "Using $d"; break; fi
+          done
+
+      - name: Set up Capacitor
+        run: |
+          mkdir -p /tmp/cap && cd /tmp/cap
+          npm init -y >/dev/null
+          npm install --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/push-notifications@6 @capacitor-firebase/authentication@6 firebase@10
+          mkdir -p www && cp -r "$GITHUB_WORKSPACE/$WEB_DIR/." www/
+          node -e '
+            const c = { appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: "www",
+              plugins: { FirebaseAuthentication: { skipNativeAuth: true, providers: ["google.com"] } } };
+            if (process.env.APP_URL) c.server = { url: process.env.APP_URL, cleartext: true };
+            require("fs").writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));
+          '
+          npx cap add android
+          # Firebase settings for the Android app (download from Firebase console)
+          cp "$GITHUB_WORKSPACE/google-services.json" android/app/google-services.json
+          # Turn on Google sign-in inside the sign-in plugin
+          echo 'ext { rgcfaIncludeGoogle = true }' >> android/variables.gradle
+          npx cap sync android
+
+      - name: Allow camera, microphone and internet
+        run: |
+          M=/tmp/cap/android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application#' $M
+
+      - name: Use the Orbit icon
+        run: |
+          ICON="$GITHUB_WORKSPACE/$WEB_DIR/icon-512.png"
+          if [ -f "$ICON" ]; then
+            for f in /tmp/cap/android/app/src/main/res/mipmap-*/ic_launcher*.png; do cp "$ICON" "$f"; done
+            rm -f /tmp/cap/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+          fi
+
+      - name: Use the fixed Orbit signing key (needed for Google sign-in)
+        run: |
+          mkdir -p ~/.android
+          cp "$GITHUB_WORKSPACE/orbit-debug.keystore" ~/.android/debug.keystore
+
+      - name: Build APK
+        run: |
+          cd /tmp/cap/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-apk
+          path: /tmp/cap/android/app/build/outputs/apk/debug/*.apk
