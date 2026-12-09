@@ -90,7 +90,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Check what the APK is really signed with
+        run: |
+          echo "--- SHA-1 the APK is signed with ---"
+          keytool -printcert -jarfile /tmp/cap/android/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA1|SHA-1" || echo "Could not read APK signature"
+          echo "--- Google settings built into the app ---"
+          grep -E "default_web_client_id|google_app_id|project_id" /tmp/cap/android/app/build/generated/res/google-services/debug/values/values.xml || echo "google-services values NOT generated"
+
       - uses: actions/upload-artifact@v4
         with:
           name: Orbit-apk
-          path: /tmp/cap/android/app/build/outputs/apk/debug/*.apk
+          path: /tmp/cap/android/app/build/outputs/
