@@ -80,6 +80,10 @@ jobs:
         run: |
           mkdir -p ~/.android
           cp "$GITHUB_WORKSPACE/orbit-debug.keystore" ~/.android/debug.keystore
+          cp "$GITHUB_WORKSPACE/orbit-debug.keystore" /tmp/cap/android/app/orbit-debug.keystore
+          sed -i '0,/^android {/s//android {\n    signingConfigs {\n        debug {\n            storeFile file("orbit-debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }/' /tmp/cap/android/app/build.gradle
+          echo "--- build.gradle signing section ---"
+          grep -n -A8 "signingConfigs" /tmp/cap/android/app/build.gradle | head -20
 
       - name: Print SHA-1 of signing key
         run: keytool -list -v -keystore "$GITHUB_WORKSPACE/orbit-debug.keystore" -alias androiddebugkey -storepass android -keypass android | grep -E "SHA1|SHA-1"
@@ -95,9 +99,11 @@ jobs:
           echo "--- SHA-1 the APK is signed with ---"
           keytool -printcert -jarfile /tmp/cap/android/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA1|SHA-1" || echo "Could not read APK signature"
           echo "--- Google settings built into the app ---"
-          grep -E "default_web_client_id|google_app_id|project_id" /tmp/cap/android/app/build/generated/res/google-services/debug/values/values.xml || echo "google-services values NOT generated"
+          F=$(find /tmp/cap/android/app/build -name values.xml -path "*google*" | head -1)
+          echo "file: $F"
+          grep -E "default_web_client_id|project_id" "$F" || echo "google-services values NOT generated"
 
       - uses: actions/upload-artifact@v4
         with:
           name: Orbit-apk
-          path: /tmp/cap/android/app/build/outputs/
+          path: /tmp/cap/android/app/build/outputs/apk/debug/*.apk
