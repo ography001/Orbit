@@ -60,7 +60,7 @@ jobs:
           # Firebase settings for the Android app (download from Firebase console)
           cp "$GITHUB_WORKSPACE/google-services.json" android/app/google-services.json
           # Turn on Google sign-in inside the sign-in plugin
-          echo 'ext { rgcfaIncludeGoogle = true }' >> android/variables.gradle
+          sed -i '0,/ext {/s//ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
           npx cap sync android
 
       - name: Allow camera, microphone and internet
