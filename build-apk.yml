@@ -10,7 +10,7 @@ env:
   APP_ID: "com.orbit.app"
   # Option A (recommended if your app has a server/login/database):
   # put your live website address here and the APK opens it.
-  APP_URL: ""                      # e.g. https://my-chat-app.example.com
+  APP_URL: "https://ography001.github.io/Orbit/"                      # e.g. https://my-chat-app.example.com
   # Option B: leave APP_URL empty and the APK bundles your built site.
 
 jobs:
