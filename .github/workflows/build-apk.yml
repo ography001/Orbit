@@ -96,12 +96,16 @@ jobs:
 
       - name: Check what the APK is really signed with
         run: |
+          APK=/tmp/cap/android/app/build/outputs/apk/debug/app-debug.apk
           echo "--- SHA-1 the APK is signed with ---"
-          keytool -printcert -jarfile /tmp/cap/android/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA1|SHA-1" || echo "Could not read APK signature"
+          keytool -printcert -jarfile $APK | grep -E "SHA1|SHA-1" || echo "Could not read APK signature"
+          echo "--- Package name inside the APK ---"
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 2>/dev/null | tail -1)
+          $AAPT dump badging $APK | grep -E "^package:" || echo "Could not read package name"
           echo "--- Google settings built into the app ---"
-          F=$(find /tmp/cap/android/app/build -name values.xml -path "*google*" | head -1)
+          F=$(find /tmp/cap/android/app/build -ipath "*googleservices*" -name values.xml | head -1)
           echo "file: $F"
-          grep -E "default_web_client_id|project_id" "$F" || echo "google-services values NOT generated"
+          grep -E "default_web_client_id|project_id|google_app_id" "$F" || echo "google-services values NOT generated"
 
       - uses: actions/upload-artifact@v4
         with:
