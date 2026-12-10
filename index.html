@@ -363,7 +363,7 @@
         </button>
       </div>
 
-      <!-- STEP 1: GMAIL (GOOGLE) OR EMAIL & PASSWORD AUTHENTICATION -->
+      <!-- STEP 1: EMAIL & PASSWORD AUTHENTICATION -->
       <div id="onboarding-step-1">
         <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight mb-1" style="color: var(--text-primary);">
           Orbit<span style="color: var(--accent-tangerine);">.</span>
@@ -371,27 +371,6 @@
         <p class="font-serif italic text-lg sm:text-xl mb-5" style="color: var(--text-secondary);">
           A private space for your duo or inner circle.
         </p>
-
-        <!-- Google / Gmail One-Tap Sign-In -->
-        <button type="button" id="google-signin-btn" onclick="handleGoogleSignIn()"
-          class="w-full py-3.5 px-4 rounded-2xl charcoal-btn font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-3 mb-4">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-            <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-          </svg>
-          <span>Continue with Google (Gmail)</span>
-        </button>
-
-        <!-- Divider -->
-        <div class="relative flex items-center justify-center my-3.5">
-          <div class="border-t w-full" style="border-color: var(--border-subtle);"></div>
-          <span class="px-3 font-mono text-[10px] uppercase tracking-wider shrink-0" style="color: var(--text-muted);">
-            Or with Email
-          </span>
-          <div class="border-t w-full" style="border-color: var(--border-subtle);"></div>
-        </div>
 
         <!-- Sign In / Sign Up Tabs -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl subcard mb-3.5">
@@ -429,6 +408,8 @@
                 style="background: var(--bg-subcard); border-color: var(--border-subtle); color: var(--text-primary);" />
             </div>
           </div>
+
+          <button type="button" id="forgot-pw-btn" onclick="handleForgotPassword()" class="hidden -mt-1 text-xs font-display font-bold underline" style="color: var(--text-secondary);">Forgot password?</button>
 
           <!-- Error / Info Banner -->
           <div id="step1-error-box" class="hidden rounded-xl p-3 text-xs font-medium flex items-start gap-2"
@@ -1351,9 +1332,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithRedirect, getRedirectResult,
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
       setPersistence, browserLocalPersistence,
-      createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail,
       signInAnonymously, signInWithCustomToken, signOut, onAuthStateChanged, deleteUser
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
@@ -1361,10 +1342,6 @@
       deleteDoc, onSnapshot, collection, query, where, getDocs, arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { getMessaging, getToken, deleteToken, isSupported as fcmSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
-
-    // Running inside the Android app (Capacitor)?
-    const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    const NATIVE = () => (window.Capacitor && window.Capacitor.Plugins) || {};
 
     window.addEventListener('unhandledrejection', (e) => {
       if (e.reason && String(e.reason).includes('analytics')) {
@@ -2271,6 +2248,21 @@
       document.getElementById('setup-roomcode').value = `${w}-${tail}`;
     };
 
+    window.handleForgotPassword = async function () {
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) { showStep1Error('Type your email address above first, then tap "Forgot password?".', false); return; }
+      if (!auth) { showStep1Error('Password reset needs an internet connection to Firebase.', false); return; }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showStep1Error(`If an account exists for ${email}, a reset link is on its way. Check your inbox and spam folder.`, false);
+      } catch (err) {
+        const msg = err && err.code === 'auth/invalid-email' ? 'That email address does not look right.'
+          : err && err.code === 'auth/too-many-requests' ? 'Too many tries. Please wait a few minutes and try again.'
+          : 'Could not send the reset email. Please try again.';
+        showStep1Error(msg, false);
+      }
+    };
+
     window.setEmailAuthMode = function (mode) {
       emailAuthMode = mode;
       const signupTab = document.getElementById('email-tab-signup');
@@ -2283,11 +2275,13 @@
         signinTab.className = 'py-2 rounded-xl font-display font-bold text-xs transition';
         signinTab.style.color = 'var(--text-secondary)';
         submitLabel.textContent = 'Continue';
+        document.getElementById('forgot-pw-btn').classList.add('hidden');
       } else {
         signinTab.className = 'py-2 rounded-xl font-display font-bold text-xs transition primary-btn';
         signupTab.className = 'py-2 rounded-xl font-display font-bold text-xs transition';
         signupTab.style.color = 'var(--text-secondary)';
         submitLabel.textContent = 'Sign In';
+        document.getElementById('forgot-pw-btn').classList.remove('hidden');
       }
     };
 
@@ -2368,88 +2362,9 @@
       refreshIcons();
     };
 
-    window.handleGoogleSignIn = async function () {
-      document.getElementById('step1-error-box').classList.add('hidden');
-      if (!auth) {
-        await proceedToStep2({ uid: `preview-${Date.now()}`, email: 'gmail@orbit.app', isLocalFallback: true });
-        return;
-      }
-
-      const btn = document.getElementById('google-signin-btn');
-      btn.disabled = true;
-      try {
-        let cred;
-        if (IS_NATIVE && NATIVE().FirebaseAuthentication) {
-          // Android app: use the phone's own Google account picker
-          const r = await NATIVE().FirebaseAuthentication.signInWithGoogle();
-          const idToken = r && r.credential && r.credential.idToken;
-          if (!idToken) throw new Error('Google sign-in was cancelled.');
-          cred = await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
-        } else {
-          const provider = new GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: 'select_account' });
-          cred = await signInWithPopup(auth, provider);
-        }
-        await proceedToStep2(cred.user);
-      } catch (err) {
-        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
-          try {
-            const provider = new GoogleAuthProvider();
-            await signInWithRedirect(auth, provider);
-            return;
-          } catch (redirErr) {
-            showStep1Error(redirErr.message || 'Google redirect failed.', true);
-          }
-        } else if (err && err.code === 'auth/unauthorized-domain') {
-          showStep1Error(
-            'Add this domain in Firebase Console → Authentication → Settings → Authorized domains, or use Email/Password below.',
-            true
-          );
-        } else {
-          showStep1Error(err.message || 'Google Sign-In was cancelled or blocked.', true);
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.handleEmailAuthSubmit = async function (e) {
-      e.preventDefault();
-      document.getElementById('step1-error-box').classList.add('hidden');
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-
-      if (!auth) {
-        await proceedToStep2({ uid: `preview-${email}`, email, isLocalFallback: true });
-        return;
-      }
-
-      const btn = document.getElementById('email-submit-btn');
-      btn.disabled = true;
-      try {
-        let cred;
-        if (emailAuthMode === 'signup') {
-          cred = await createUserWithEmailAndPassword(auth, email, password);
-        } else {
-          cred = await signInWithEmailAndPassword(auth, email, password);
-        }
-        await proceedToStep2(cred.user);
-      } catch (err) {
-        if (err.code === 'auth/email-already-in-use') {
-          showStep1Error('That email already has an account. Switch to "Sign In" above!');
-        } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-          showStep1Error('Invalid email or password. Double-check or switch to "Create Account".');
-        } else {
-          showStep1Error(err.message || 'Authentication failed.', true);
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
     window.continueWithSandboxSession = async function () {
       if (!IS_DEV_HOST) {
-        showStep1Error('Guest sessions are turned off. Please sign in with Google or email.', true);
+        showStep1Error('Guest sessions are turned off. Please sign in with your email and password.', true);
         return;
       }
       try {
@@ -2906,7 +2821,7 @@
       const fail = (t) => { err.textContent = t; err.classList.remove('hidden'); };
       const code = sanitizeRoomCode(input.value);
       if (code.length < 3) return fail('Enter a code with at least 3 characters.');
-      if (!cloud()) return fail('Sign in with Google or email to manage more than one Orbit.');
+      if (!cloud()) return fail('Sign in with your email to manage more than one Orbit.');
       if (myRooms.some((r) => r.code === code)) { input.value = ''; return switchToRoom(code, myRooms.find((r) => r.code === code).mode); }
       try {
         const check = await verifyAndClaimRoomAccess(code, profileRoomMode, appState.me.uid);
@@ -3136,7 +3051,7 @@
     /* ========================================================================
        NOTIFICATIONS (service worker + Firebase Cloud Messaging) & WALL VIDEO
        ======================================================================== */
-    const notifOn = () => IS_NATIVE ? localStorage.getItem('orbit_notif_on') === '1' : ('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('orbit_notif_on') === '1';
+    const notifOn = () => ('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('orbit_notif_on') === '1';
 
     async function registerOrbitSW() {
       if (!('serviceWorker' in navigator)) return null;
@@ -3151,7 +3066,6 @@
 
     async function showSystemNotification(title, body, tag) {
       if (!notifOn()) return;
-      if (IS_NATIVE) return; // the Android app gets real push notifications instead
       const opts = { body, tag: tag || 'orbit', renotify: true, vibrate: [120, 60, 120], data: { url: './' } };
       try {
         const reg = swReg || (await registerOrbitSW());
@@ -3160,37 +3074,7 @@
       try { new Notification(title, opts); } catch (e) {}
     }
 
-    async function enableNativePush() {
-      const PN = NATIVE().PushNotifications;
-      if (!PN || !cloud()) return false;
-      try {
-        let p = await PN.checkPermissions();
-        if (p.receive !== 'granted') p = await PN.requestPermissions();
-        if (p.receive !== 'granted') return 'denied';
-        const token = await new Promise((resolve) => {
-          let done = false;
-          PN.addListener('registration', (t) => { if (!done) { done = true; resolve(t.value); } });
-          PN.addListener('registrationError', () => { if (!done) { done = true; resolve(null); } });
-          PN.register();
-          setTimeout(() => { if (!done) { done = true; resolve(null); } }, 15000);
-        });
-        if (!token) return false;
-        localStorage.setItem('orbit_fcm_token', token);
-        await setDoc(acctRef(), { pushTokens: arrayUnion(token) }, { merge: true });
-        return true;
-      } catch (e) { console.warn('Native push failed:', e); return false; }
-    }
-    if (IS_NATIVE && NATIVE().PushNotifications) {
-      // Tapping a notification just opens Orbit; show a toast if one arrives while open
-      try {
-        NATIVE().PushNotifications.addListener('pushNotificationReceived', (n) => {
-          try { showToast(n.title || 'Orbit', n.body || '', 'bell-ring'); playChime('pulse'); } catch (e) {}
-        });
-      } catch (e) {}
-    }
-
     async function enablePush() {
-      if (IS_NATIVE) return enableNativePush();
       try {
         if (!cloud() || !fbApp || !VAPID_KEY || VAPID_KEY.startsWith('PASTE')) return false;
         if (!(await fcmSupported())) return false;
@@ -3206,8 +3090,7 @@
 
     async function disablePush() {
       const t = localStorage.getItem('orbit_fcm_token');
-      if (IS_NATIVE) { try { await NATIVE().PushNotifications?.unregister(); } catch (e) {} }
-      else { try { if (fbApp) await deleteToken(getMessaging(fbApp)); } catch (e) {} }
+      try { if (fbApp) await deleteToken(getMessaging(fbApp)); } catch (e) {}
       try { if (cloud() && t) await updateDoc(acctRef(), { pushTokens: arrayRemove(t) }); } catch (e) {}
       localStorage.removeItem('orbit_fcm_token');
     }
@@ -3215,11 +3098,6 @@
     function refreshNotifUI() {
       const lab = document.getElementById('notif-state-label'), line = document.getElementById('notif-status-line');
       if (!lab) return;
-      if (IS_NATIVE) {
-        lab.textContent = notifOn() ? 'On' : 'Off';
-        line.textContent = notifOn() ? 'You will be notified of pulses, vibes, drops and locations, even when Orbit is closed.' : 'Turn on to get pulses, vibes, drops and locations as phone notifications.';
-        return;
-      }
       const blocked = ('Notification' in window) && Notification.permission === 'denied';
       lab.textContent = !('Notification' in window) ? 'N/A' : blocked ? 'Blocked' : notifOn() ? 'On' : 'Off';
       const pushReady = !!localStorage.getItem('orbit_fcm_token');
@@ -3235,14 +3113,6 @@
         localStorage.setItem('orbit_notif_on', '0');
         await disablePush(); refreshNotifUI();
         showToast('Notifications Off', 'You will only get in-app alerts.', 'bell-off');
-        return;
-      }
-      if (IS_NATIVE) {
-        const r = await enableNativePush();
-        if (r === 'denied') { refreshNotifUI(); showToast('Notifications blocked', 'Allow notifications for Orbit in your phone settings.', 'bell-off'); return; }
-        localStorage.setItem('orbit_notif_on', '1');
-        refreshNotifUI(); playChime('pulse');
-        showToast('Notifications On', r ? 'You will be notified even when Orbit is closed.' : 'Could not reach the notification service. Try again later.', 'bell-ring');
         return;
       }
       if (!('Notification' in window)) {
@@ -3263,12 +3133,21 @@
     };
     window.requestBrowserNotifications = window.toggleNotifications;
 
+    // After deploying the Cloudflare Worker, paste its URL here (see push-worker/SETUP.md)
+    const PUSH_WORKER_URL = 'https://orbi-push.raphaelblaze586.workers.dev/';
+
     async function emitPush(type, title, body) {
       if (!cloud() || !appState.me.roomCode) return;
       try {
-        await addDoc(collection(db, ...DATA(), 'orbit_events'), {
+        const evRef = await addDoc(collection(db, ...DATA(), 'orbit_events'), {
           room: appState.me.roomCode, type, fromUid: appState.me.uid, title, body, createdAt: Date.now()
         });
+        if (PUSH_WORKER_URL && currentUser && typeof currentUser.getIdToken === 'function') {
+          currentUser.getIdToken().then((tok) => fetch(PUSH_WORKER_URL, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+            body: JSON.stringify({ eventId: evRef.id })
+          })).catch(() => {});
+        }
       } catch (e) { console.warn('Push event failed:', e); }
     }
 
@@ -5326,6 +5205,15 @@
       document.addEventListener('pointerdown', (e) => { if (!tray.contains(e.target)) hide(); });
       tray.addEventListener('click', () => setTimeout(hide, 150));
     })();
+
+    /* ---- v3.3: detect the Android app wrapper (TWA/PWA) so Google sign-in uses redirect, not a pop-up ---- */
+    function orbitInApp() {
+      try {
+        if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('orbit_apk', '1');
+        return sessionStorage.getItem('orbit_apk') === '1' || window.matchMedia('(display-mode: standalone)').matches;
+      } catch (e) { return false; }
+    }
+    orbitInApp();
   </script>
 </body>
 </html>
