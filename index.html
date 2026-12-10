@@ -384,7 +384,7 @@
           </button>
         </div>
 
-        <form id="email-auth-form" onsubmit="event.preventDefault(); if (window.handleEmailAuthSubmit) { handleEmailAuthSubmit(event); } else { document.getElementById('step1-error-text').textContent = 'Orbit is still loading or cannot reach the internet. Wait a few seconds and try again.'; document.getElementById('step1-error-box').classList.remove('hidden'); }" class="space-y-3">
+        <form id="email-auth-form" onsubmit="handleEmailAuthSubmit(event)" class="space-y-3">
           <div>
             <label for="auth-email" class="block font-display text-[11px] uppercase tracking-wider font-bold mb-1" style="color: var(--text-secondary);">
               Email Address
@@ -2297,6 +2297,48 @@
       box.classList.remove('hidden');
       refreshIcons();
     }
+
+    window.handleEmailAuthSubmit = async function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('email-submit-btn');
+      const label = document.getElementById('email-submit-label');
+      document.getElementById('step1-error-box').classList.add('hidden');
+
+      if (!auth) {
+        showStep1Error('Could not reach Orbit Cloud. Check your connection and reload.', IS_DEV_HOST);
+        return;
+      }
+
+      const idleText = label.textContent;
+      btn.disabled = true;
+      label.textContent = emailAuthMode === 'signup' ? 'Creating account…' : 'Signing in…';
+
+      try {
+        const cred = emailAuthMode === 'signup'
+          ? await createUserWithEmailAndPassword(auth, email, password)
+          : await signInWithEmailAndPassword(auth, email, password);
+        await proceedToStep2(cred.user);
+      } catch (err) {
+        const code = err && err.code;
+        const msg =
+          code === 'auth/email-already-in-use' ? 'That email already has an account. Switch to Sign In.'
+          : code === 'auth/invalid-email' ? 'That email address does not look right.'
+          : code === 'auth/weak-password' ? 'Password is too weak. Use at least 6 characters.'
+          : (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') ? 'Wrong email or password.'
+          : code === 'auth/too-many-requests' ? 'Too many tries. Please wait a few minutes and try again.'
+          : code === 'auth/network-request-failed' ? 'Network problem. Check your connection and try again.'
+          : code === 'auth/operation-not-allowed' ? 'Email/password sign-in is not enabled in your Firebase console (Authentication > Sign-in method).'
+          : code === 'auth/unauthorized-domain' ? 'This domain is not authorised in Firebase (Authentication > Settings > Authorized domains).'
+          : 'Something went wrong (' + (code || 'unknown') + '). Please try again.';
+        console.error('Email auth error:', err);
+        showStep1Error(msg, false);
+      } finally {
+        btn.disabled = false;
+        label.textContent = idleText;
+      }
+    };
 
     async function proceedToStep2(userObj) {
       currentUser = userObj;
