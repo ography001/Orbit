@@ -44,14 +44,15 @@
       --bg-sage-soft: rgba(191, 211, 199, 0.42);
       --bg-subcard: rgba(28, 28, 28, 0.048);
       --bg-subcard-hover: rgba(191, 211, 199, 0.38);
-      --bg-selected: rgba(248, 106, 49, 0.14);
+      --bg-selected: rgb(var(--accent-rgb) / 0.14);
       --text-primary: #1C1C1C;
       --text-secondary: #6F7170;
       --text-muted: #8B8D8C;
       --accent-tangerine: #F86A31;
-      --accent-tangerine-soft: rgba(248, 106, 49, 0.15);
+      --accent-rgb: 248 106 49;
+      --accent-tangerine-soft: rgb(var(--accent-rgb) / 0.15);
       --border-subtle: rgba(28, 28, 28, 0.10);
-      --border-accent: rgba(248, 106, 49, 0.48);
+      --border-accent: rgb(var(--accent-rgb) / 0.48);
       --shadow-card: 0 20px 44px -14px rgba(28, 28, 28, 0.09), 0 0 0 1px rgba(28, 28, 28, 0.05);
       --board-bg: radial-gradient(circle at 20% 20%, #F7EDE0 0%, #EFE2D1 100%);
       --board-dot: rgba(111, 113, 112, 0.25);
@@ -65,14 +66,15 @@
       --bg-sage-soft: rgba(191, 211, 199, 0.15);
       --bg-subcard: rgba(255, 246, 235, 0.06);
       --bg-subcard-hover: rgba(191, 211, 199, 0.13);
-      --bg-selected: rgba(248, 106, 49, 0.20);
+      --bg-selected: rgb(var(--accent-rgb) / 0.20);
       --text-primary: #FFF6EB;
       --text-secondary: #BFD3C7;
       --text-muted: #8E9491;
       --accent-tangerine: #F86A31;
-      --accent-tangerine-soft: rgba(248, 106, 49, 0.18);
+      --accent-rgb: 248 106 49;
+      --accent-tangerine-soft: rgb(var(--accent-rgb) / 0.18);
       --border-subtle: rgba(255, 246, 235, 0.10);
-      --border-accent: rgba(248, 106, 49, 0.52);
+      --border-accent: rgb(var(--accent-rgb) / 0.52);
       --shadow-card: 0 24px 54px -15px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 246, 235, 0.06);
       --board-bg: radial-gradient(circle at 20% 20%, #242424 0%, #171717 100%);
       --board-dot: rgba(191, 211, 199, 0.18);
@@ -128,7 +130,7 @@
       background: var(--accent-tangerine);
       color: #FFF6EB;
       border: 1px solid rgba(28, 28, 28, 0.08);
-      box-shadow: 0 10px 24px -6px rgba(248, 106, 49, 0.42);
+      box-shadow: 0 10px 24px -6px rgb(var(--accent-rgb) / 0.42);
       transition: transform 0.15s ease, filter 0.2s ease;
     }
     .primary-btn:hover { filter: brightness(1.06); }
@@ -236,6 +238,23 @@
       user-select: none;
     }
 
+    /* Aging polaroids: fresh -> cream -> worn -> heirloom sepia */
+    .polaroid-frame.patina-1 { background: linear-gradient(180deg, #FCF5E6 0%, #F7ECD8 100%); border-radius: 5px; }
+    .polaroid-frame.patina-2 { background: linear-gradient(180deg, #F7EBD3 0%, #EFDFC0 100%); border-radius: 6px;
+      background-image: radial-gradient(rgba(120,90,40,.07) 1px, transparent 1px), linear-gradient(180deg, #F7EBD3 0%, #EFDFC0 100%); background-size: 4px 4px, auto; }
+    .polaroid-frame.patina-2 img { filter: sepia(.18) saturate(.95); }
+    .polaroid-frame.patina-3 { background: linear-gradient(180deg, #F0DFBE 0%, #E3CB9E 100%); border-radius: 6px;
+      box-shadow: inset 0 0 22px rgba(120,80,30,.28); }
+    .polaroid-frame.patina-3 img { filter: sepia(.5) contrast(.94) saturate(.85); }
+    #inspect-card.patina-1 #inspect-img { filter: sepia(.08); }
+    #inspect-card.patina-2 #inspect-img { filter: sepia(.2) saturate(.95); }
+    #inspect-card.patina-3 #inspect-img { filter: sepia(.5) contrast(.94) saturate(.85); }
+    .wax-seal { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #E0584F, #9B1C1C); box-shadow: inset 0 -3px 5px rgba(0,0,0,.28), 0 2px 6px rgba(120,20,20,.35); color: #FBD9D4; font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.4rem; }
+    .wax-seal.cracked { background: radial-gradient(circle at 35% 30%, #cfa59f, #8a6460); opacity: .65; }
+
+    @keyframes reelspin { to { transform: rotate(360deg); } }
+    .reel-spin { animation: reelspin 1.1s linear infinite; transform-origin: 50% 50%; }
     .washi-tape {
       position: absolute;
       top: -10px;
@@ -315,6 +334,30 @@
     @media (prefers-reduced-motion: reduce) {
       .inspect-card { transition: none; }
     }
+    /* ---- v3.7: torn, rugged paper edges on older polaroids ---- */
+    .polaroid-frame.torn { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important;
+      filter: drop-shadow(0 5px 5px rgba(28,28,28,.26)) drop-shadow(0 1px 1px rgba(28,28,28,.22)); }
+    .torn .tear-fiber { position: absolute; inset: -1.5px; background: #FFFDF6; z-index: 0; pointer-events: none; }
+    .torn .tear-body { position: relative; z-index: 1; padding: 5px 5px 6px; }
+    .torn.patina-1 .tear-body { background: linear-gradient(180deg, #FCF5E6 0%, #F7ECD8 100%); }
+    .torn.patina-2 .tear-body { background-image: radial-gradient(rgba(120,90,40,.09) 1px, transparent 1px), linear-gradient(180deg, #F7EBD3 0%, #EFDFC0 100%); background-size: 4px 4px, auto; }
+    .torn.patina-3 .tear-body { background: linear-gradient(180deg, #F0DFBE 0%, #E3CB9E 100%); box-shadow: inset 0 0 14px rgba(120,80,30,.35); }
+    .torn.patina-3 .tear-body::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 46%, rgba(255,255,255,.28) 48%, rgba(90,60,20,.16) 50%, transparent 53%); }
+    .torn .washi-tape { z-index: 6; }
+    .inspect-card.torn .inspect-face { clip-path: var(--tear-clip); box-shadow: none; border: 0; }
+    .inspect-card.torn .washi-tape { display: none; }
+    .inspect-card.patina-1 .inspect-front { background: linear-gradient(180deg, #FCF5E6 0%, #F7ECD8 100%); }
+    .inspect-card.patina-2 .inspect-front { background: linear-gradient(180deg, #F7EBD3 0%, #EFDFC0 100%); }
+    .inspect-card.patina-3 .inspect-front { background: linear-gradient(180deg, #F0DFBE 0%, #E3CB9E 100%); box-shadow: inset 0 0 40px rgba(120,80,30,.3); }
+    .inspect-front video { -webkit-transform: translateZ(0); transform: translateZ(0); }
+
+    /* ---- v3.7: show/hide password eye ---- */
+    .pw-eye { position: absolute; right: 8px; width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+      background: transparent; border: 0; color: var(--text-muted); transition: transform .15s ease, background .15s ease, color .15s ease; }
+    .pw-eye:hover { background: var(--bg-subcard); }
+    .pw-eye:active { transform: scale(.88); }
+    .pw-eye.on { color: var(--accent-tangerine); background: var(--accent-tangerine-soft); }
   </style>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFF6EB" />
@@ -326,12 +369,53 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <script>
+    /* ---- accent colour: applied before first paint, remembered across launches ---- */
+    (function () {
+      var root = document.documentElement, KEY = 'orbit_accent';
+      window.ORBIT_ACCENTS = [
+        { n: 'Tangerine', hex: '#F86A31' }, { n: 'Rose', hex: '#E0456B' }, { n: 'Violet', hex: '#7B5CE6' },
+        { n: 'Ocean', hex: '#2F7FD6' }, { n: 'Emerald', hex: '#1E9E78' }, { n: 'Crimson', hex: '#C9302C' }
+      ];
+      function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+      window.accentHex = function () { return (root.style.getPropertyValue('--accent-tangerine') || '#F86A31').trim(); };
+      window.accRgba = function (a) { var c = rgb(window.accentHex()); return 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + a + ')'; };
+      window.applyAccent = function (hex, save) {
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+        hex = hex.toUpperCase(); var c = rgb(hex);
+        root.style.setProperty('--accent-tangerine', hex);
+        root.style.setProperty('--accent-rgb', c[0] + ' ' + c[1] + ' ' + c[2]);
+        window.accentChosen = true;
+        if (save) { try { localStorage.setItem(KEY, hex); } catch (e) {} }
+        if (window.renderAccentPicker) window.renderAccentPicker();
+      };
+      window.renderAccentPicker = function () {
+        var box = document.getElementById('accent-swatches'); if (!box) return;
+        var cur = window.accentHex().toUpperCase(), preset = window.ORBIT_ACCENTS.find(function (a) { return a.hex === cur; });
+        var nm = document.getElementById('accent-name'); if (nm) nm.textContent = preset ? preset.n : 'Custom';
+        var check = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFF6EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+        box.innerHTML = window.ORBIT_ACCENTS.map(function (a) {
+          var on = a.hex === cur;
+          return '<button type="button" onclick="applyAccent(\'' + a.hex + '\', true)" aria-label="' + a.n + ' accent" aria-pressed="' + on + '" class="accent-dot' + (on ? ' on' : '') + '" style="background:' + a.hex + ';">' + (on ? check : '') + '</button>';
+        }).join('') + '<label class="accent-dot accent-custom' + (preset ? '' : ' on') + '" aria-label="Custom accent colour" title="Pick any colour"><input type="color" value="' + cur.toLowerCase() + '" oninput="applyAccent(this.value, true)" />' + (preset ? '' : check) + '</label>';
+      };
+      try { var saved = localStorage.getItem(KEY); if (saved) window.applyAccent(saved, false); } catch (e) {}
+      document.addEventListener('DOMContentLoaded', function () { window.renderAccentPicker(); });
+    })();
+  </script>
+  <style>
+    .accent-dot { position: relative; width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); box-shadow: 0 0 0 1px var(--border-subtle); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; padding: 0; }
+    .accent-dot:active { transform: scale(.9); }
+    .accent-dot.on { box-shadow: 0 0 0 2.5px var(--text-primary); }
+    .accent-custom { background: conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #f43f5e); overflow: hidden; }
+    .accent-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  </style>
 </head>
 <body class="flex flex-col min-h-dvh">
 
   <!-- Incoming Pulse Aura Flash -->
   <div id="pulse-flash-overlay" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity duration-500"
-    style="background: radial-gradient(circle at center, rgba(248, 106, 49, 0.34), transparent 72%);"></div>
+    style="background: radial-gradient(circle at center, rgb(var(--accent-rgb) / 0.34), transparent 72%);"></div>
 
   <!-- Toast Notification Banner -->
   <div id="orbit-toast" class="fixed top-4 left-0 right-0 mx-auto z-50 hidden max-w-sm w-[92%] glass-panel rounded-2xl px-4 py-3 flex items-center gap-3 animate-pop-in">
@@ -404,8 +488,12 @@
             <div class="relative flex items-center">
               <i data-lucide="lock" class="w-4 h-4 absolute left-3.5" style="color: var(--text-muted);"></i>
               <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters"
-                class="w-full pl-10 pr-4 py-3 rounded-2xl font-sans text-sm outline-none border"
+                class="w-full pl-10 pr-12 py-3 rounded-2xl font-sans text-sm outline-none border"
                 style="background: var(--bg-subcard); border-color: var(--border-subtle); color: var(--text-primary);" />
+              <button type="button" id="pw-toggle" class="pw-eye" onclick="togglePasswordVisibility()" aria-label="Show password" aria-pressed="false">
+                <span id="pw-eye-shut"><i data-lucide="eye" class="w-[18px] h-[18px]"></i></span>
+                <span id="pw-eye-open" class="hidden"><i data-lucide="eye-off" class="w-[18px] h-[18px]"></i></span>
+              </button>
             </div>
           </div>
 
@@ -413,7 +501,7 @@
 
           <!-- Error / Info Banner -->
           <div id="step1-error-box" class="hidden rounded-xl p-3 text-xs font-medium flex items-start gap-2"
-            style="background: rgba(248, 106, 49, 0.14); color: var(--accent-tangerine); border: 1px solid var(--border-accent);">
+            style="background: rgb(var(--accent-rgb) / 0.14); color: var(--accent-tangerine); border: 1px solid var(--border-accent);">
             <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
             <div class="flex-1 min-w-0">
               <span id="step1-error-text" class="break-words"></span>
@@ -521,7 +609,7 @@
           </div>
 
           <div id="step2-error-box" class="hidden rounded-xl p-3 text-xs font-medium flex items-start gap-2"
-            style="background: rgba(248, 106, 49, 0.14); color: var(--accent-tangerine); border: 1px solid var(--border-accent);">
+            style="background: rgb(var(--accent-rgb) / 0.14); color: var(--accent-tangerine); border: 1px solid var(--border-accent);">
             <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i>
             <span id="step2-error-text" class="break-words"></span>
           </div>
@@ -839,6 +927,8 @@
 
         <div id="locked-drops-list" class="space-y-2.5"></div>
       </div>
+
+      <div id="ritual-card" class="glass-panel rounded-3xl p-4 sm:p-5"></div>
     </main>
 
     <!-- ======================================================================
@@ -1053,6 +1143,14 @@
           </div>
         </div>
 
+        <div class="subcard rounded-2xl p-3">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-display font-bold text-xs">Accent colour</span>
+            <span id="accent-name" class="font-mono text-[11px]" style="color: var(--accent-tangerine);">Tangerine</span>
+          </div>
+          <div id="accent-swatches" class="flex flex-wrap items-center gap-2.5"></div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" onclick="toggleTheme()"
             class="subcard p-3 rounded-2xl flex items-center justify-between text-xs font-display font-bold">
@@ -1190,6 +1288,12 @@
         <input id="polaroid-file-input" type="file" accept="image/*,video/*" class="hidden" onchange="handleImageSelected(event)" />
       </div>
 
+      <div class="mb-3.5 flex items-center gap-2">
+        <button type="button" id="whisper-btn" onclick="toggleWhisper()" class="subcard flex-1 px-3.5 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-2 text-left">
+          <i data-lucide="mic" class="w-4 h-4 shrink-0" style="color: var(--accent-tangerine);"></i><span id="whisper-label">Add a 15s voice whisper</span>
+        </button>
+        <button type="button" id="whisper-clear" onclick="clearWhisper()" aria-label="Remove whisper" class="hidden subcard w-9 h-9 rounded-xl font-bold">✕</button>
+      </div>
       <div class="mb-3.5">
         <label class="block font-display text-xs uppercase tracking-wider font-bold mb-1" style="color: var(--text-secondary);">
           Handwritten Marker Note
@@ -1245,13 +1349,17 @@
           <div class="font-hand font-bold text-[#6F7170]" style="font-size:clamp(1.1rem,5vw,1.7rem)">Dropped on</div>
           <div id="inspect-date" class="font-hand font-bold leading-none my-3" style="font-size:clamp(2.2rem,11vw,4.2rem);color:#1C1C1C"></div>
           <div id="inspect-day" class="font-hand font-bold text-[#6F7170]" style="font-size:clamp(1.1rem,5vw,1.8rem)"></div>
-          <div id="inspect-from" class="font-hand font-bold mt-5" style="font-size:clamp(1.4rem,6vw,2.2rem);color:#F86A31"></div>
+          <div id="inspect-from" class="font-hand font-bold mt-5" style="font-size:clamp(1.4rem,6vw,2.2rem);color:var(--accent-tangerine)"></div>
+          <button type="button" id="inspect-whisper-btn" onclick="playWhisper(event)" class="hidden mt-3 mx-auto items-center gap-2 px-3 py-1.5 rounded-full font-mono text-[10px] font-bold" style="background:#1C1C1C;color:#FFF6EB;">
+            <svg id="whisper-reel" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>
+            <span id="whisper-btn-label">Play whisper</span>
+          </button>
         </div>
       </div>
     </div>
     <div class="flex flex-wrap justify-center gap-2.5" onclick="event.stopPropagation()">
       <button type="button" onclick="flipInspect()" class="sage-banner px-5 py-3 rounded-2xl font-display font-bold text-sm" style="color: var(--text-primary);">Flip</button>
-      <button type="button" id="inspect-delete-btn" onclick="deleteInspectPolaroid()" class="hidden px-4 py-3 rounded-2xl font-display font-bold text-sm flex items-center gap-1.5" style="background: rgba(248, 106, 49, 0.18); color: #F86A31; border: 1px solid rgba(248, 106, 49, 0.45);">
+      <button type="button" id="inspect-delete-btn" onclick="deleteInspectPolaroid()" class="hidden px-4 py-3 rounded-2xl font-display font-bold text-sm flex items-center gap-1.5" style="background: rgb(var(--accent-rgb) / 0.18); color: var(--accent-tangerine); border: 1px solid rgb(var(--accent-rgb) / 0.45);">
         <i data-lucide="trash-2" class="w-4 h-4"></i>
         <span id="inspect-delete-label">Delete</span>
       </button>
@@ -1387,10 +1495,10 @@
         name: 'Heart Orbit',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="60" cy="64" rx="46" ry="16" transform="rotate(-18 60 64)" stroke="#F86A31" stroke-width="2.2" class="doodle-dash"/>
-            <path class="doodle-pulse" d="M60 86 C36 69, 25 53, 35 41 C43 32, 55 37, 60 47 C65 37, 77 32, 85 41 C95 53, 84 69, 60 86 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.18)"/>
-            <circle cx="99" cy="48" r="3.5" fill="#F86A31" stroke="none" class="doodle-spark"/>
-            <path d="M24 30 L26 24 L28 30 L34 32 L28 34 L26 40 L24 34 L18 32 Z" stroke="#F86A31" stroke-width="1.6" class="doodle-spark"/>
+            <ellipse cx="60" cy="64" rx="46" ry="16" transform="rotate(-18 60 64)" stroke="var(--accent-tangerine)" stroke-width="2.2" class="doodle-dash"/>
+            <path class="doodle-pulse" d="M60 86 C36 69, 25 53, 35 41 C43 32, 55 37, 60 47 C65 37, 77 32, 85 41 C95 53, 84 69, 60 86 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.18)"/>
+            <circle cx="99" cy="48" r="3.5" fill="var(--accent-tangerine)" stroke="none" class="doodle-spark"/>
+            <path d="M24 30 L26 24 L28 30 L34 32 L28 34 L26 40 L24 34 L18 32 Z" stroke="var(--accent-tangerine)" stroke-width="1.6" class="doodle-spark"/>
           </g>
         </svg>`
       },
@@ -1399,12 +1507,12 @@
         name: 'Cozy Mug',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path class="doodle-steam" d="M46 39 C42 31, 51 26, 47 18" stroke="#F86A31" stroke-width="2.3"/>
+            <path class="doodle-steam" d="M46 39 C42 31, 51 26, 47 18" stroke="var(--accent-tangerine)" stroke-width="2.3"/>
             <path class="doodle-steam" style="animation-delay:0.6s" d="M61 37 C57 28, 66 23, 62 15" stroke="#BFD3C7" stroke-width="2.4"/>
-            <path class="doodle-steam" style="animation-delay:1.1s" d="M75 40 C72 32, 79 27, 76 20" stroke="#F86A31" stroke-width="2"/>
+            <path class="doodle-steam" style="animation-delay:1.1s" d="M75 40 C72 32, 79 27, 76 20" stroke="var(--accent-tangerine)" stroke-width="2"/>
             <path d="M35 48 C35 46, 83 46, 83 48 L80 86 C79 93, 39 93, 38 86 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.28)"/>
             <path d="M82 55 C96 54, 97 77, 81 77" stroke="currentColor" stroke-width="2.6"/>
-            <path d="M53 67 C53 63, 59 63, 59 67 C59 63, 65 63, 65 67 C65 73, 59 77, 59 77 C59 77, 53 73, 53 67 Z" fill="#F86A31" stroke="none"/>
+            <path d="M53 67 C53 63, 59 63, 59 67 C59 63, 65 63, 65 67 C65 73, 59 77, 59 77 C59 77, 53 73, 53 67 Z" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1413,10 +1521,10 @@
         name: 'Low Battery',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="24" y="42" width="66" height="38" rx="7" transform="rotate(-4 57 61)" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.12)"/>
+            <rect x="24" y="42" width="66" height="38" rx="7" transform="rotate(-4 57 61)" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.12)"/>
             <path d="M92 53 L98 53 L98 67 L92 67" transform="rotate(-4 57 61)" stroke="currentColor" stroke-width="2.8"/>
-            <rect x="31" y="49" width="12" height="24" rx="2.5" transform="rotate(-4 57 61)" fill="#F86A31" stroke="none" class="doodle-spark"/>
-            <path d="M62 24 L56 35 L64 35 L58 46" stroke="#F86A31" stroke-width="2.3" class="doodle-spark"/>
+            <rect x="31" y="49" width="12" height="24" rx="2.5" transform="rotate(-4 57 61)" fill="var(--accent-tangerine)" stroke="none" class="doodle-spark"/>
+            <path d="M62 24 L56 35 L64 35 L58 46" stroke="var(--accent-tangerine)" stroke-width="2.3" class="doodle-spark"/>
           </g>
         </svg>`
       },
@@ -1425,8 +1533,8 @@
         name: 'Starburst',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path class="doodle-pulse" d="M60 22 L67 48 L94 55 L67 63 L60 90 L52 63 L26 55 L52 48 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(248,106,49,0.20)"/>
-            <path d="M88 26 L90 32 L96 34 L90 36 L88 42 L86 36 L80 34 L86 32 Z" stroke="#F86A31" stroke-width="2" class="doodle-spark"/>
+            <path class="doodle-pulse" d="M60 22 L67 48 L94 55 L67 63 L60 90 L52 63 L26 55 L52 48 Z" stroke="currentColor" stroke-width="2.7" fill="rgb(var(--accent-rgb) / 0.20)"/>
+            <path d="M88 26 L90 32 L96 34 L90 36 L88 42 L86 36 L80 34 L86 32 Z" stroke="var(--accent-tangerine)" stroke-width="2" class="doodle-spark"/>
             <circle cx="31" cy="80" r="3.5" fill="#BFD3C7" stroke="none" class="doodle-spark"/>
           </g>
         </svg>`
@@ -1437,9 +1545,9 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M35 72 C24 72, 22 56, 33 52 C35 37, 55 33, 64 43 C74 35, 92 42, 90 56 C99 60, 96 73, 84 73 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.24)"/>
-            <path d="M53 56 C53 51, 61 50, 62 56 C63 62, 51 64, 50 56 C49 47, 65 45, 67 55" stroke="#F86A31" stroke-width="2.2"/>
+            <path d="M53 56 C53 51, 61 50, 62 56 C63 62, 51 64, 50 56 C49 47, 65 45, 67 55" stroke="var(--accent-tangerine)" stroke-width="2.2"/>
             <path class="doodle-steam" d="M43 81 L40 90" stroke="#6F7170" stroke-width="2.3"/>
-            <path class="doodle-steam" style="animation-delay:0.5s" d="M60 83 L57 93" stroke="#F86A31" stroke-width="2.3"/>
+            <path class="doodle-steam" style="animation-delay:0.5s" d="M60 83 L57 93" stroke="var(--accent-tangerine)" stroke-width="2.3"/>
           </g>
         </svg>`
       },
@@ -1450,14 +1558,14 @@
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <g class="doodle-blink">
               <ellipse cx="43" cy="60" rx="14" ry="19" transform="rotate(-5 43 60)" stroke="currentColor" stroke-width="2.7" fill="#FFFFFF"/>
-              <circle cx="47" cy="58" r="6" fill="#F86A31" stroke="none"/>
+              <circle cx="47" cy="58" r="6" fill="var(--accent-tangerine)" stroke="none"/>
             </g>
             <g class="doodle-blink">
               <ellipse cx="77" cy="60" rx="14" ry="19" transform="rotate(4 77 60)" stroke="currentColor" stroke-width="2.7" fill="#FFFFFF"/>
-              <circle cx="81" cy="58" r="6" fill="#F86A31" stroke="none"/>
+              <circle cx="81" cy="58" r="6" fill="var(--accent-tangerine)" stroke="none"/>
             </g>
-            <path d="M33 35 Q43 30 52 36" stroke="#F86A31" stroke-width="2.2"/>
-            <path d="M68 36 Q77 30 87 35" stroke="#F86A31" stroke-width="2.2"/>
+            <path d="M33 35 Q43 30 52 36" stroke="var(--accent-tangerine)" stroke-width="2.2"/>
+            <path d="M68 36 Q77 30 87 35" stroke="var(--accent-tangerine)" stroke-width="2.2"/>
           </g>
         </svg>`
       },
@@ -1467,7 +1575,7 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M68 26 C45 28, 32 49, 37 71 C42 91, 64 101, 84 92 C66 91, 54 75, 56 56 C57 42, 62 32, 68 26 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.32)"/>
-            <path class="doodle-steam" d="M75 44 L84 44 L75 53 L84 53" stroke="#F86A31" stroke-width="2.2"/>
+            <path class="doodle-steam" d="M75 44 L84 44 L75 53 L84 53" stroke="var(--accent-tangerine)" stroke-width="2.2"/>
             <path class="doodle-steam" style="animation-delay:0.7s" d="M88 28 L95 28 L88 35 L95 35" stroke="#6F7170" stroke-width="2"/>
           </g>
         </svg>`
@@ -1478,11 +1586,11 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M29 66 C28 38, 92 38, 91 66" stroke="currentColor" stroke-width="3"/>
-            <rect x="22" y="61" width="14" height="25" rx="6" transform="rotate(-6 29 73)" stroke="currentColor" stroke-width="2.6" fill="rgba(248,106,49,0.24)"/>
-            <rect x="84" y="61" width="14" height="25" rx="6" transform="rotate(6 91 73)" stroke="currentColor" stroke-width="2.6" fill="rgba(248,106,49,0.24)"/>
-            <path class="doodle-pulse" d="M54 68 L54 54 L67 50 L67 64" stroke="#F86A31" stroke-width="2.4"/>
-            <circle cx="51" cy="69" r="3.5" fill="#F86A31" stroke="none"/>
-            <circle cx="64" cy="65" r="3.5" fill="#F86A31" stroke="none"/>
+            <rect x="22" y="61" width="14" height="25" rx="6" transform="rotate(-6 29 73)" stroke="currentColor" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.24)"/>
+            <rect x="84" y="61" width="14" height="25" rx="6" transform="rotate(6 91 73)" stroke="currentColor" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.24)"/>
+            <path class="doodle-pulse" d="M54 68 L54 54 L67 50 L67 64" stroke="var(--accent-tangerine)" stroke-width="2.4"/>
+            <circle cx="51" cy="69" r="3.5" fill="var(--accent-tangerine)" stroke="none"/>
+            <circle cx="64" cy="65" r="3.5" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1491,8 +1599,8 @@
         name: 'High Voltage',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path class="doodle-pulse" d="M66 20 L38 62 L58 62 L50 98 L84 53 L63 53 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.24)"/>
-            <path d="M28 42 L20 38 M92 74 L100 78 M86 32 L93 26" stroke="#F86A31" stroke-width="2.2" class="doodle-spark"/>
+            <path class="doodle-pulse" d="M66 20 L38 62 L58 62 L50 98 L84 53 L63 53 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.24)"/>
+            <path d="M28 42 L20 38 M92 74 L100 78 M86 32 L93 26" stroke="var(--accent-tangerine)" stroke-width="2.2" class="doodle-spark"/>
           </g>
         </svg>`
       },
@@ -1504,7 +1612,7 @@
             <path d="M60 95 Q57 70 61 48" stroke="currentColor" stroke-width="2.8"/>
             <path d="M59 74 C43 72, 39 58, 56 62" stroke="#6F7170" stroke-width="2.4" fill="rgba(191,211,199,0.45)"/>
             <path d="M60 66 C76 63, 80 49, 63 54" stroke="#6F7170" stroke-width="2.4" fill="rgba(191,211,199,0.45)"/>
-            <circle cx="61" cy="40" r="8" stroke="currentColor" stroke-width="2.4" fill="rgba(248,106,49,0.32)"/>
+            <circle cx="61" cy="40" r="8" stroke="currentColor" stroke-width="2.4" fill="rgb(var(--accent-rgb) / 0.32)"/>
             <path d="M44 95 Q60 91 77 95" stroke="currentColor" stroke-width="2.4"/>
           </g>
         </svg>`
@@ -1516,7 +1624,7 @@
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M24 56 L94 30 L74 86 L56 68 L94 30" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.34)"/>
             <path d="M56 68 L53 84 L64 75" stroke="currentColor" stroke-width="2.4"/>
-            <path d="M20 76 C30 86, 42 84, 48 77" stroke="#F86A31" stroke-width="2.1" class="doodle-dash"/>
+            <path d="M20 76 C30 86, 42 84, 48 77" stroke="var(--accent-tangerine)" stroke-width="2.1" class="doodle-dash"/>
           </g>
         </svg>`
       },
@@ -1528,7 +1636,7 @@
             <path d="M36 86 L36 53 C36 35, 84 35, 84 53 L84 86 L74 79 L65 87 L56 79 L46 87 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.28)"/>
             <circle cx="52" cy="55" r="3" fill="currentColor" stroke="none"/>
             <circle cx="68" cy="55" r="3" fill="currentColor" stroke="none"/>
-            <ellipse cx="60" cy="64" rx="3" ry="4" stroke="#F86A31" stroke-width="2.1"/>
+            <ellipse cx="60" cy="64" rx="3" ry="4" stroke="var(--accent-tangerine)" stroke-width="2.1"/>
           </g>
         </svg>`
       },
@@ -1537,7 +1645,7 @@
         name: 'Warm Spark',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path class="doodle-pulse" d="M61 24 C77 43, 88 57, 84 75 C80 91, 41 92, 37 74 C34 61, 43 49, 49 43 C48 52, 54 55, 57 48 C59 40, 56 31, 61 24 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(248,106,49,0.24)"/>
+            <path class="doodle-pulse" d="M61 24 C77 43, 88 57, 84 75 C80 91, 41 92, 37 74 C34 61, 43 49, 49 43 C48 52, 54 55, 57 48 C59 40, 56 31, 61 24 Z" stroke="currentColor" stroke-width="2.7" fill="rgb(var(--accent-rgb) / 0.24)"/>
             <path d="M60 60 C67 68, 68 79, 60 82 C52 79, 53 68, 60 60 Z" stroke="#BFD3C7" stroke-width="2.2"/>
           </g>
         </svg>`
@@ -1548,9 +1656,9 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M60 44 L60 82" stroke="currentColor" stroke-width="2.8"/>
-            <path d="M59 44 Q52 34 48 36 M61 44 Q68 34 72 36" stroke="#F86A31" stroke-width="2"/>
-            <path class="doodle-pulse" d="M58 53 C38 34, 22 48, 35 64 C24 75, 42 89, 58 72" stroke="currentColor" stroke-width="2.6" fill="rgba(248,106,49,0.20)"/>
-            <path class="doodle-pulse" d="M62 53 C82 34, 98 48, 85 64 C96 75, 78 89, 62 72" stroke="currentColor" stroke-width="2.6" fill="rgba(248,106,49,0.20)"/>
+            <path d="M59 44 Q52 34 48 36 M61 44 Q68 34 72 36" stroke="var(--accent-tangerine)" stroke-width="2"/>
+            <path class="doodle-pulse" d="M58 53 C38 34, 22 48, 35 64 C24 75, 42 89, 58 72" stroke="currentColor" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.20)"/>
+            <path class="doodle-pulse" d="M62 53 C82 34, 98 48, 85 64 C96 75, 78 89, 62 72" stroke="currentColor" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.20)"/>
           </g>
         </svg>`
       },
@@ -1559,9 +1667,9 @@
         name: 'Main Character',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M26 78 L32 42 L50 58 L60 32 L70 58 L88 42 L94 78 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.22)"/>
+            <path d="M26 78 L32 42 L50 58 L60 32 L70 58 L88 42 L94 78 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.22)"/>
             <line x1="26" y1="86" x2="94" y2="86" stroke="currentColor" stroke-width="2.8"/>
-            <circle cx="60" cy="24" r="3.5" fill="#F86A31" stroke="none" class="doodle-spark"/>
+            <circle cx="60" cy="24" r="3.5" fill="var(--accent-tangerine)" stroke="none" class="doodle-spark"/>
             <circle cx="32" cy="34" r="2.5" fill="#BFD3C7" stroke="none" class="doodle-spark"/>
             <circle cx="88" cy="34" r="2.5" fill="#BFD3C7" stroke="none" class="doodle-spark"/>
           </g>
@@ -1573,9 +1681,9 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M33 66 C22 66, 20 51, 31 47 C34 32, 54 28, 63 38 C73 30, 91 37, 89 51 C98 55, 95 67, 83 67 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.32)"/>
-            <path class="doodle-steam" d="M42 75 L38 89" stroke="#F86A31" stroke-width="2.4"/>
+            <path class="doodle-steam" d="M42 75 L38 89" stroke="var(--accent-tangerine)" stroke-width="2.4"/>
             <path class="doodle-steam" style="animation-delay:0.4s" d="M56 76 L52 92" stroke="currentColor" stroke-width="2.4"/>
-            <path class="doodle-steam" style="animation-delay:0.8s" d="M70 75 L66 89" stroke="#F86A31" stroke-width="2.4"/>
+            <path class="doodle-steam" style="animation-delay:0.8s" d="M70 75 L66 89" stroke="var(--accent-tangerine)" stroke-width="2.4"/>
             <path class="doodle-steam" style="animation-delay:1.2s" d="M82 74 L78 86" stroke="currentColor" stroke-width="2.2"/>
           </g>
         </svg>`
@@ -1586,7 +1694,7 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-shake" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M42 42 C68 25, 92 50, 72 72 C52 94, 24 72, 44 50 C64 28, 86 64, 58 82 C30 100, 32 36, 66 44 C94 50, 76 92, 48 68" stroke="currentColor" stroke-width="2.5"/>
-            <path d="M24 30 L32 36 M94 32 L86 38 M26 88 L34 82 M92 88 L84 82" stroke="#F86A31" stroke-width="2.4"/>
+            <path d="M24 30 L32 36 M94 32 L86 38 M26 88 L34 82 M92 88 L84 82" stroke="var(--accent-tangerine)" stroke-width="2.4"/>
           </g>
         </svg>`
       },
@@ -1597,11 +1705,11 @@
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="60" cy="60" r="34" stroke="currentColor" stroke-width="2.6" stroke-dasharray="10 6"/>
             <circle cx="60" cy="60" r="20" stroke="#BFD3C7" stroke-width="2.4"/>
-            <circle class="doodle-pulse" cx="60" cy="60" r="7" fill="#F86A31" stroke="none"/>
-            <line x1="60" y1="18" x2="60" y2="34" stroke="#F86A31" stroke-width="2.5"/>
-            <line x1="60" y1="86" x2="60" y2="102" stroke="#F86A31" stroke-width="2.5"/>
-            <line x1="18" y1="60" x2="34" y2="60" stroke="#F86A31" stroke-width="2.5"/>
-            <line x1="86" y1="60" x2="102" y2="60" stroke="#F86A31" stroke-width="2.5"/>
+            <circle class="doodle-pulse" cx="60" cy="60" r="7" fill="var(--accent-tangerine)" stroke="none"/>
+            <line x1="60" y1="18" x2="60" y2="34" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
+            <line x1="60" y1="86" x2="60" y2="102" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
+            <line x1="18" y1="60" x2="34" y2="60" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
+            <line x1="86" y1="60" x2="102" y2="60" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
           </g>
         </svg>`
       },
@@ -1610,10 +1718,10 @@
         name: 'Hangry',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-shake" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M30 56 C30 34, 90 34, 90 56 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.22)"/>
-            <path d="M26 64 Q42 58 60 64 Q78 70 94 64" stroke="#F86A31" stroke-width="2.8"/>
+            <path d="M30 56 C30 34, 90 34, 90 56 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.22)"/>
+            <path d="M26 64 Q42 58 60 64 Q78 70 94 64" stroke="var(--accent-tangerine)" stroke-width="2.8"/>
             <path d="M30 72 L90 72 C90 84, 30 84, 30 72 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.3)"/>
-            <path d="M84 26 L92 20 M88 32 L96 30" stroke="#F86A31" stroke-width="2.2" class="doodle-spark"/>
+            <path d="M84 26 L92 20 M88 32 L96 30" stroke="var(--accent-tangerine)" stroke-width="2.2" class="doodle-spark"/>
           </g>
         </svg>`
       },
@@ -1623,8 +1731,8 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="60" cy="60" r="22" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.32)"/>
-            <ellipse cx="60" cy="60" rx="44" ry="12" transform="rotate(-22 60 60)" stroke="#F86A31" stroke-width="2.5"/>
-            <circle cx="30" cy="34" r="2.5" fill="#F86A31" stroke="none" class="doodle-spark"/>
+            <ellipse cx="60" cy="60" rx="44" ry="12" transform="rotate(-22 60 60)" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
+            <circle cx="30" cy="34" r="2.5" fill="var(--accent-tangerine)" stroke="none" class="doodle-spark"/>
             <circle cx="92" cy="84" r="3" fill="#BFD3C7" stroke="none" class="doodle-spark"/>
           </g>
         </svg>`
@@ -1634,11 +1742,11 @@
         name: 'Celebrating',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M32 90 L46 46 L76 76 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.22)"/>
-            <path class="doodle-spark" d="M62 34 C68 24, 78 24, 82 32" stroke="#F86A31" stroke-width="2.5"/>
+            <path d="M32 90 L46 46 L76 76 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.22)"/>
+            <path class="doodle-spark" d="M62 34 C68 24, 78 24, 82 32" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
             <path class="doodle-spark" d="M76 48 C86 44, 94 50, 92 58" stroke="#BFD3C7" stroke-width="2.6"/>
-            <circle cx="56" cy="24" r="3" fill="#F86A31" stroke="none" class="doodle-spark"/>
-            <circle cx="94" cy="36" r="3.5" fill="#F86A31" stroke="none" class="doodle-spark"/>
+            <circle cx="56" cy="24" r="3" fill="var(--accent-tangerine)" stroke="none" class="doodle-spark"/>
+            <circle cx="94" cy="36" r="3.5" fill="var(--accent-tangerine)" stroke="none" class="doodle-spark"/>
           </g>
         </svg>`
       },
@@ -1650,8 +1758,8 @@
             <circle cx="60" cy="60" r="32" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.2)"/>
             <path d="M44 54 Q49 49 54 54" stroke="currentColor" stroke-width="2.5"/>
             <path d="M66 54 Q71 49 76 54" stroke="currentColor" stroke-width="2.5"/>
-            <ellipse cx="42" cy="64" rx="6" ry="3.5" fill="rgba(248,106,49,0.45)" stroke="none" class="doodle-pulse"/>
-            <ellipse cx="78" cy="64" rx="6" ry="3.5" fill="rgba(248,106,49,0.45)" stroke="none" class="doodle-pulse"/>
+            <ellipse cx="42" cy="64" rx="6" ry="3.5" fill="rgb(var(--accent-rgb) / 0.45)" stroke="none" class="doodle-pulse"/>
+            <ellipse cx="78" cy="64" rx="6" ry="3.5" fill="rgb(var(--accent-rgb) / 0.45)" stroke="none" class="doodle-pulse"/>
             <path d="M55 70 Q60 74 65 70" stroke="currentColor" stroke-width="2.3"/>
           </g>
         </svg>`
@@ -1665,8 +1773,8 @@
             <circle cx="51" cy="58" r="5" fill="#1C1C1C" stroke="none"/>
             <ellipse cx="78" cy="58" rx="13" ry="15" stroke="currentColor" stroke-width="2.6" fill="#FFFFFF"/>
             <circle cx="85" cy="58" r="5" fill="#1C1C1C" stroke="none"/>
-            <line x1="31" y1="42" x2="56" y2="45" stroke="#F86A31" stroke-width="2.6"/>
-            <line x1="65" y1="45" x2="90" y2="41" stroke="#F86A31" stroke-width="2.6"/>
+            <line x1="31" y1="42" x2="56" y2="45" stroke="var(--accent-tangerine)" stroke-width="2.6"/>
+            <line x1="65" y1="45" x2="90" y2="41" stroke="var(--accent-tangerine)" stroke-width="2.6"/>
             <path d="M52 84 L68 82" stroke="currentColor" stroke-width="2.5"/>
           </g>
         </svg>`
@@ -1677,8 +1785,8 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-pulse" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M24 58 C20 38, 46 34, 54 52 L66 68 C74 84, 46 92, 36 74 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.34)"/>
-            <path d="M96 58 C100 38, 74 34, 66 52 L54 68 C46 84, 74 92, 84 74 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(248,106,49,0.2)"/>
-            <path d="M60 36 C56 30, 48 32, 50 38 C52 43, 60 47, 60 47 C60 47, 68 43, 70 38 C72 32, 64 30, 60 36 Z" fill="#F86A31" stroke="none"/>
+            <path d="M96 58 C100 38, 74 34, 66 52 L54 68 C46 84, 74 92, 84 74 Z" stroke="currentColor" stroke-width="2.7" fill="rgb(var(--accent-rgb) / 0.2)"/>
+            <path d="M60 36 C56 30, 48 32, 50 38 C52 43, 60 47, 60 47 C60 47, 68 43, 70 38 C72 32, 64 30, 60 36 Z" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1687,9 +1795,9 @@
         name: 'Wired Coffee',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-shake" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M40 44 L80 44 L75 90 L45 90 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.18)"/>
+            <path d="M40 44 L80 44 L75 90 L45 90 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.18)"/>
             <path d="M36 44 L84 44 L80 35 L40 35 Z" stroke="currentColor" stroke-width="2.6" fill="#BFD3C7"/>
-            <path d="M62 56 L55 67 L64 67 L58 78" stroke="#F86A31" stroke-width="2.5"/>
+            <path d="M62 56 L55 67 L64 67 L58 78" stroke="var(--accent-tangerine)" stroke-width="2.5"/>
           </g>
         </svg>`
       },
@@ -1699,7 +1807,7 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 52 Q40 40 60 52 T98 52" stroke="currentColor" stroke-width="2.8"/>
-            <path d="M22 68 Q40 56 60 68 T98 68" stroke="#F86A31" stroke-width="2.8"/>
+            <path d="M22 68 Q40 56 60 68 T98 68" stroke="var(--accent-tangerine)" stroke-width="2.8"/>
             <path d="M28 84 Q44 74 60 84 T92 84" stroke="#BFD3C7" stroke-width="2.8"/>
           </g>
         </svg>`
@@ -1712,9 +1820,9 @@
             <path d="M36 42 L44 50 C52 46, 68 46, 76 50 L84 42 L84 76 C84 90, 36 90, 36 76 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.28)"/>
             <circle cx="50" cy="62" r="8" stroke="currentColor" stroke-width="2.4" fill="#FFFFFF"/>
             <circle cx="70" cy="62" r="8" stroke="currentColor" stroke-width="2.4" fill="#FFFFFF"/>
-            <circle cx="50" cy="62" r="3" fill="#F86A31" stroke="none"/>
-            <circle cx="70" cy="62" r="3" fill="#F86A31" stroke="none"/>
-            <path d="M57 68 L60 74 L63 68 Z" fill="#F86A31" stroke="none"/>
+            <circle cx="50" cy="62" r="3" fill="var(--accent-tangerine)" stroke="none"/>
+            <circle cx="70" cy="62" r="3" fill="var(--accent-tangerine)" stroke="none"/>
+            <path d="M57 68 L60 74 L63 68 Z" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1723,11 +1831,11 @@
         name: 'Radiant',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle class="doodle-pulse" cx="60" cy="60" r="20" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.26)"/>
-            <line x1="60" y1="22" x2="60" y2="32" stroke="#F86A31" stroke-width="2.8" class="doodle-spark"/>
-            <line x1="60" y1="88" x2="60" y2="98" stroke="#F86A31" stroke-width="2.8" class="doodle-spark"/>
-            <line x1="22" y1="60" x2="32" y2="60" stroke="#F86A31" stroke-width="2.8" class="doodle-spark"/>
-            <line x1="88" y1="60" x2="98" y2="60" stroke="#F86A31" stroke-width="2.8" class="doodle-spark"/>
+            <circle class="doodle-pulse" cx="60" cy="60" r="20" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.26)"/>
+            <line x1="60" y1="22" x2="60" y2="32" stroke="var(--accent-tangerine)" stroke-width="2.8" class="doodle-spark"/>
+            <line x1="60" y1="88" x2="60" y2="98" stroke="var(--accent-tangerine)" stroke-width="2.8" class="doodle-spark"/>
+            <line x1="22" y1="60" x2="32" y2="60" stroke="var(--accent-tangerine)" stroke-width="2.8" class="doodle-spark"/>
+            <line x1="88" y1="60" x2="98" y2="60" stroke="var(--accent-tangerine)" stroke-width="2.8" class="doodle-spark"/>
             <line x1="33" y1="33" x2="40" y2="40" stroke="currentColor" stroke-width="2.5"/>
             <line x1="80" y1="80" x2="87" y2="87" stroke="currentColor" stroke-width="2.5"/>
             <line x1="87" y1="33" x2="80" y2="40" stroke="currentColor" stroke-width="2.5"/>
@@ -1742,8 +1850,8 @@
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M26 52 C45 36, 75 36, 94 52" stroke="currentColor" stroke-width="2.8"/>
             <path d="M38 65 C51 55, 69 55, 82 65" stroke="currentColor" stroke-width="2.8"/>
-            <circle cx="60" cy="80" r="4" fill="#F86A31" stroke="none"/>
-            <line x1="34" y1="36" x2="86" y2="86" stroke="#F86A31" stroke-width="3"/>
+            <circle cx="60" cy="80" r="4" fill="var(--accent-tangerine)" stroke="none"/>
+            <line x1="34" y1="36" x2="86" y2="86" stroke="var(--accent-tangerine)" stroke-width="3"/>
           </g>
         </svg>`
       },
@@ -1754,7 +1862,7 @@
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="60" cy="60" r="34" stroke="currentColor" stroke-width="2.8" fill="rgba(28,28,28,0.12)"/>
             <circle cx="60" cy="60" r="22" stroke="#BFD3C7" stroke-width="1.8" stroke-dasharray="14 8"/>
-            <circle cx="60" cy="60" r="10" stroke="currentColor" stroke-width="2.4" fill="#F86A31"/>
+            <circle cx="60" cy="60" r="10" stroke="currentColor" stroke-width="2.4" fill="var(--accent-tangerine)"/>
             <circle cx="60" cy="60" r="3" fill="#FFF6EB" stroke="none"/>
           </g>
         </svg>`
@@ -1767,8 +1875,8 @@
             <path d="M34 48 L86 48 C96 48, 100 78, 88 82 C80 84, 74 72, 68 72 L52 72 C46 72, 40 84, 32 82 C20 78, 24 48, 34 48 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.28)"/>
             <line x1="42" y1="56" x2="42" y2="66" stroke="currentColor" stroke-width="2.6"/>
             <line x1="37" y1="61" x2="47" y2="61" stroke="currentColor" stroke-width="2.6"/>
-            <circle cx="78" cy="58" r="2.8" fill="#F86A31" stroke="none"/>
-            <circle cx="84" cy="64" r="2.8" fill="#F86A31" stroke="none"/>
+            <circle cx="78" cy="58" r="2.8" fill="var(--accent-tangerine)" stroke="none"/>
+            <circle cx="84" cy="64" r="2.8" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1778,9 +1886,9 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <rect x="30" y="68" width="60" height="14" rx="3" stroke="currentColor" stroke-width="2.6" fill="rgba(191,211,199,0.38)"/>
-            <rect x="34" y="52" width="52" height="14" rx="3" stroke="currentColor" stroke-width="2.6" fill="rgba(248,106,49,0.22)"/>
+            <rect x="34" y="52" width="52" height="14" rx="3" stroke="currentColor" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.22)"/>
             <rect x="38" y="36" width="44" height="14" rx="3" stroke="currentColor" stroke-width="2.6" fill="#FFFFFF"/>
-            <path d="M74 36 L74 46 L78 43 L82 46 L82 36" fill="#F86A31" stroke="none"/>
+            <path d="M74 36 L74 46 L78 43 L82 46 L82 36" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1791,7 +1899,7 @@
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <ellipse cx="52" cy="68" rx="28" ry="12" stroke="currentColor" stroke-width="2.8" fill="rgba(28,28,28,0.12)"/>
             <line x1="80" y1="68" x2="102" y2="62" stroke="currentColor" stroke-width="3.2"/>
-            <path class="doodle-steam" d="M44 48 C41 40, 48 36, 45 28" stroke="#F86A31" stroke-width="2.3"/>
+            <path class="doodle-steam" d="M44 48 C41 40, 48 36, 45 28" stroke="var(--accent-tangerine)" stroke-width="2.3"/>
             <path class="doodle-steam" style="animation-delay:0.6s" d="M58 46 C55 38, 62 34, 59 26" stroke="#BFD3C7" stroke-width="2.3"/>
           </g>
         </svg>`
@@ -1801,7 +1909,7 @@
         name: 'Innocent Halo',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="60" cy="34" rx="22" ry="7" stroke="#F86A31" stroke-width="2.8" class="doodle-pulse"/>
+            <ellipse cx="60" cy="34" rx="22" ry="7" stroke="var(--accent-tangerine)" stroke-width="2.8" class="doodle-pulse"/>
             <circle cx="60" cy="68" r="24" stroke="currentColor" stroke-width="2.7" fill="rgba(191,211,199,0.22)"/>
             <path d="M50 64 Q53 60 56 64" stroke="currentColor" stroke-width="2.4"/>
             <path d="M64 64 Q67 60 70 64" stroke="currentColor" stroke-width="2.4"/>
@@ -1814,9 +1922,9 @@
         name: 'Menace Mode',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M40 48 C32 34, 36 24, 46 38" stroke="#F86A31" stroke-width="2.8" fill="rgba(248,106,49,0.25)"/>
-            <path d="M80 48 C88 34, 84 24, 74 38" stroke="#F86A31" stroke-width="2.8" fill="rgba(248,106,49,0.25)"/>
-            <circle cx="60" cy="66" r="24" stroke="currentColor" stroke-width="2.7" fill="rgba(248,106,49,0.14)"/>
+            <path d="M40 48 C32 34, 36 24, 46 38" stroke="var(--accent-tangerine)" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.25)"/>
+            <path d="M80 48 C88 34, 84 24, 74 38" stroke="var(--accent-tangerine)" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.25)"/>
+            <circle cx="60" cy="66" r="24" stroke="currentColor" stroke-width="2.7" fill="rgb(var(--accent-rgb) / 0.14)"/>
             <path d="M50 72 Q60 80 70 72" stroke="currentColor" stroke-width="2.5"/>
           </g>
         </svg>`
@@ -1826,7 +1934,7 @@
         name: 'Melting rn',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M36 58 C36 36, 84 36, 84 58 C84 72, 92 78, 92 84 C92 90, 74 86, 68 88 C62 90, 56 96, 48 92 C40 88, 28 90, 28 82 C28 76, 36 70, 36 58 Z" stroke="currentColor" stroke-width="2.7" fill="rgba(248,106,49,0.18)"/>
+            <path d="M36 58 C36 36, 84 36, 84 58 C84 72, 92 78, 92 84 C92 90, 74 86, 68 88 C62 90, 56 96, 48 92 C40 88, 28 90, 28 82 C28 76, 36 70, 36 58 Z" stroke="currentColor" stroke-width="2.7" fill="rgb(var(--accent-rgb) / 0.18)"/>
             <circle cx="51" cy="54" r="2.8" fill="currentColor" stroke="none"/>
             <circle cx="69" cy="58" r="2.8" fill="currentColor" stroke="none"/>
             <path d="M49 68 Q60 74 71 66" stroke="currentColor" stroke-width="2.4"/>
@@ -1840,8 +1948,8 @@
           <g class="doodle-float" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <path d="M60 22 C74 36, 76 58, 72 74 L48 74 C44 58, 46 36, 60 22 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.34)"/>
             <path d="M48 64 L36 76 L48 74 M72 64 L84 76 L72 74" stroke="currentColor" stroke-width="2.6"/>
-            <circle cx="60" cy="48" r="5.5" stroke="#F86A31" stroke-width="2.4" fill="#FFFFFF"/>
-            <path class="doodle-pulse" d="M53 76 L60 96 L67 76" stroke="#F86A31" stroke-width="2.6" fill="rgba(248,106,49,0.3)"/>
+            <circle cx="60" cy="48" r="5.5" stroke="var(--accent-tangerine)" stroke-width="2.4" fill="#FFFFFF"/>
+            <path class="doodle-pulse" d="M53 76 L60 96 L67 76" stroke="var(--accent-tangerine)" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.3)"/>
           </g>
         </svg>`
       },
@@ -1850,9 +1958,9 @@
         name: 'Safe Space',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-sway" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M26 58 C26 34, 94 34, 94 58 Q77 52 60 58 Q43 52 26 58 Z" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.22)"/>
+            <path d="M26 58 C26 34, 94 34, 94 58 Q77 52 60 58 Q43 52 26 58 Z" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.22)"/>
             <path d="M60 58 L60 86 C60 93, 50 93, 50 86" stroke="currentColor" stroke-width="2.8"/>
-            <circle cx="60" cy="27" r="2.5" fill="#F86A31" stroke="none"/>
+            <circle cx="60" cy="27" r="2.5" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1864,8 +1972,8 @@
             <rect x="28" y="44" width="64" height="42" rx="8" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.28)"/>
             <path d="M44 44 L49 36 L71 36 L76 44" stroke="currentColor" stroke-width="2.6"/>
             <circle cx="60" cy="65" r="12" stroke="currentColor" stroke-width="2.6" fill="#FFFFFF"/>
-            <circle cx="60" cy="65" r="5" fill="#F86A31" stroke="none"/>
-            <path d="M84 30 L86 24 L88 30 L94 32 L88 34 L86 40 L84 34 L78 32 Z" stroke="#F86A31" stroke-width="1.8" class="doodle-spark"/>
+            <circle cx="60" cy="65" r="5" fill="var(--accent-tangerine)" stroke="none"/>
+            <path d="M84 30 L86 24 L88 30 L94 32 L88 34 L86 40 L84 34 L78 32 Z" stroke="var(--accent-tangerine)" stroke-width="1.8" class="doodle-spark"/>
           </g>
         </svg>`
       },
@@ -1877,8 +1985,8 @@
             <line x1="36" y1="28" x2="84" y2="28" stroke="currentColor" stroke-width="3"/>
             <line x1="36" y1="92" x2="84" y2="92" stroke="currentColor" stroke-width="3"/>
             <path d="M42 28 C42 48, 56 54, 60 60 C64 54, 78 48, 78 28" stroke="currentColor" stroke-width="2.6"/>
-            <path d="M42 92 C42 72, 56 66, 60 60 C64 66, 78 72, 78 92" stroke="currentColor" stroke-width="2.6" fill="rgba(248,106,49,0.2)"/>
-            <line x1="60" y1="60" x2="60" y2="82" stroke="#F86A31" stroke-width="2" stroke-dasharray="3 3"/>
+            <path d="M42 92 C42 72, 56 66, 60 60 C64 66, 78 72, 78 92" stroke="currentColor" stroke-width="2.6" fill="rgb(var(--accent-rgb) / 0.2)"/>
+            <line x1="60" y1="60" x2="60" y2="82" stroke="var(--accent-tangerine)" stroke-width="2" stroke-dasharray="3 3"/>
           </g>
         </svg>`
       },
@@ -1891,7 +1999,7 @@
             <path d="M52 64 L40 64 C35 64, 35 48, 42 48 C46 48, 46 56, 52 56" stroke="currentColor" stroke-width="2.6" fill="rgba(191,211,199,0.4)"/>
             <path d="M68 58 L80 58 C85 58, 85 42, 78 42 C74 42, 74 50, 68 50" stroke="currentColor" stroke-width="2.6" fill="rgba(191,211,199,0.4)"/>
             <line x1="40" y1="92" x2="80" y2="92" stroke="currentColor" stroke-width="2.8"/>
-            <circle cx="60" cy="28" r="3" fill="#F86A31" stroke="none"/>
+            <circle cx="60" cy="28" r="3" fill="var(--accent-tangerine)" stroke="none"/>
           </g>
         </svg>`
       },
@@ -1900,9 +2008,9 @@
         name: 'Proud of You',
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-pulse" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="60" cy="52" r="22" stroke="currentColor" stroke-width="2.8" fill="rgba(248,106,49,0.22)"/>
+            <circle cx="60" cy="52" r="22" stroke="currentColor" stroke-width="2.8" fill="rgb(var(--accent-rgb) / 0.22)"/>
             <path d="M48 70 L42 96 L60 88 L78 96 L72 70" stroke="currentColor" stroke-width="2.6" fill="rgba(191,211,199,0.34)"/>
-            <path d="M53 52 L58 57 L68 46" stroke="#F86A31" stroke-width="3"/>
+            <path d="M53 52 L58 57 L68 46" stroke="var(--accent-tangerine)" stroke-width="3"/>
           </g>
         </svg>`
       },
@@ -1912,7 +2020,7 @@
         svg: `<svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
           <g class="doodle-boil" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="60" cy="60" r="34" stroke="currentColor" stroke-width="2.8" fill="rgba(191,211,199,0.22)"/>
-            <polygon points="60,36 67,60 60,84 53,60" stroke="currentColor" stroke-width="2.3" fill="rgba(248,106,49,0.26)"/>
+            <polygon points="60,36 67,60 60,84 53,60" stroke="currentColor" stroke-width="2.3" fill="rgb(var(--accent-rgb) / 0.26)"/>
             <circle cx="60" cy="60" r="3.5" fill="#1C1C1C" stroke="none"/>
           </g>
         </svg>`
@@ -1926,7 +2034,7 @@
             <circle cx="60" cy="48" r="11" stroke="currentColor" stroke-width="2.4" fill="#FFF6EB"/>
             <circle cx="56" cy="47" r="2" fill="currentColor" stroke="none"/>
             <circle cx="64" cy="47" r="2" fill="currentColor" stroke="none"/>
-            <path d="M36 64 Q60 72 84 64" stroke="#F86A31" stroke-width="2.4"/>
+            <path d="M36 64 Q60 72 84 64" stroke="var(--accent-tangerine)" stroke-width="2.4"/>
           </g>
         </svg>`
       }
@@ -2246,6 +2354,18 @@
       const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const tail = Array.from(pick(8), (x) => alphabet[x % alphabet.length]).join('');
       document.getElementById('setup-roomcode').value = `${w}-${tail}`;
+    };
+
+    window.togglePasswordVisibility = function () {
+      const input = document.getElementById('auth-password'), btn = document.getElementById('pw-toggle');
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      document.getElementById('pw-eye-shut').classList.toggle('hidden', show);
+      document.getElementById('pw-eye-open').classList.toggle('hidden', !show);
+      btn.classList.toggle('on', show);
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      refreshIcons();
     };
 
     window.handleForgotPassword = async function () {
@@ -3198,37 +3318,47 @@
       const btn = document.getElementById('inspect-play-btn');
       v.muted = true;
       const pr = v.play();
-      if (pr && pr.then) pr.then(() => btn.classList.add('hidden')).catch(() => { btn.classList.remove('hidden'); btn.style.display = 'flex'; });
+      if (pr && pr.then) pr.then(() => { btn.classList.add('hidden'); btn.style.display = 'none'; }).catch(() => { btn.classList.remove('hidden'); btn.style.display = 'flex'; });
     };
     document.getElementById('inspect-video').addEventListener('ended', function () { this.currentTime = 0; this.play().catch(() => {}); });
 
     let wallVidObserver = null;
+    const wallVidEls = new Map();   // polaroid id -> <video>; survives wall re-renders (no flicker, no refetch)
+    const MAX_WALL_PLAYING = 4;
     function hydrateWallVideos(board) {
       if (wallVidObserver) wallVidObserver.disconnect();
+      const cards = board.querySelectorAll('[data-vid]');
+      cards.forEach((card) => {
+        const v = wallVidEls.get(card.dataset.vid), holder = card.querySelector('.aspect-square');
+        if (v && holder) { holder.appendChild(v); card._vid = v; const bd = holder.querySelector('.play-badge'); if (bd) bd.remove(); }
+      });
       if (!('IntersectionObserver' in window)) return;
+      const playingCount = () => [...wallVidEls.values()].filter((x) => !x.paused).length;
       wallVidObserver = new IntersectionObserver((entries) => {
         entries.forEach(async (en) => {
-          const card = en.target; let v = card._vid;
+          const card = en.target, id = card.dataset.vid; let v = wallVidEls.get(id);
           if (en.isIntersecting) {
             if (!v) {
-              const p = appState.polaroids.find((x) => x.id === card.dataset.vid);
-              if (!p) return;
+              const p = appState.polaroids.find((x) => x.id === id), holder = card.querySelector('.aspect-square');
+              if (!p || !holder) return;
               try {
                 const src = await getVideoSrc(p);
-                const holder = card.querySelector('.aspect-square');
                 v = document.createElement('video');
                 v.className = 'absolute inset-0 w-full h-full object-cover pointer-events-none';
-                v.muted = true; v.loop = true; v.playsInline = true;
-                v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-                v.src = src; holder.appendChild(v); card._vid = v;
-                const badge = holder.querySelector('.play-badge'); if (badge) badge.remove();
-              } catch (e) { return; }
+                v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+                v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+                if (p.imageData) v.poster = p.imageData;
+                v.addEventListener('error', () => { wallVidEls.delete(id); v.remove(); if (!holder.querySelector('.play-badge')) holder.insertAdjacentHTML('beforeend', PLAY_BADGE); });
+                v.src = src; holder.appendChild(v); wallVidEls.set(id, v); card._vid = v;
+                const bd = holder.querySelector('.play-badge'); if (bd) bd.remove();
+              } catch (e) { console.warn('Wall video failed:', e); return; }
             }
+            if (v.paused && playingCount() >= MAX_WALL_PLAYING) return;
             v.play().catch(() => {});
           } else if (v) { v.pause(); }
         });
-      }, { root: board, threshold: 0.2 });
-      board.querySelectorAll('[data-vid]').forEach((c) => wallVidObserver.observe(c));
+      }, { threshold: 0.35 });   // watches the screen itself, not the board
+      cards.forEach((c) => wallVidObserver.observe(c));
     }
 
     function enterOrbitWorkspace() {
@@ -3839,8 +3969,8 @@
       ctx.clearRect(0, 0, w, h);
 
       const glow = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.18);
-      glow.addColorStop(0, 'rgba(248, 106, 49, 0.22)');
-      glow.addColorStop(1, 'rgba(248, 106, 49, 0)');
+      glow.addColorStop(0, accRgba(0.22));
+      glow.addColorStop(1, accRgba(0));
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
@@ -3951,7 +4081,7 @@
         const isSelected = loc.uid === appState.selectedLocationUid;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, isSelected ? 11 : 7, 0, Math.PI * 2);
-        ctx.fillStyle = isSelected ? 'rgba(248, 106, 49, 0.32)' : 'rgba(248, 106, 49, 0.20)';
+        ctx.fillStyle = isSelected ? accRgba(0.32) : accRgba(0.20);
         ctx.fill();
 
         const pinTopY = pt.y - (isSelected ? 22 : 16);
@@ -3964,7 +4094,7 @@
 
         ctx.beginPath();
         ctx.arc(pt.x, pinTopY, isSelected ? 7.5 : 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#F86A31';
+        ctx.fillStyle = accentHex();
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#FFF6EB';
@@ -3978,7 +4108,7 @@
         const px = pt.x - pillW / 2;
         const py = pinTopY - 26;
 
-        ctx.fillStyle = isSelected ? '#F86A31' : '#1C1C1C';
+        ctx.fillStyle = isSelected ? accentHex() : '#1C1C1C';
         ctx.beginPath();
         ctx.roundRect(px, py, pillW, pillH, 9);
         ctx.fill();
@@ -4131,7 +4261,7 @@
       if (submitBtn) submitBtn.disabled = true;
 
       if (!('geolocation' in navigator)) {
-        statusEl.style.color = '#F86A31';
+        statusEl.style.color = 'var(--accent-tangerine)';
         statusEl.textContent = 'Location access is required, but geolocation is unavailable in this browser.';
         return;
       }
@@ -4169,7 +4299,7 @@
         (err) => {
           pendingGpsCoords = null;
           if (submitBtn) submitBtn.disabled = true;
-          statusEl.style.color = '#F86A31';
+          statusEl.style.color = 'var(--accent-tangerine)';
           statusEl.textContent = err && err.code === 1
             ? 'Location permission denied. Enable location access in your browser and tap "Use My GPS".'
             : 'Unable to get GPS signal. Enable location services and tap "Use My GPS".';
@@ -4279,18 +4409,13 @@
       if (firebaseReady && db && currentUser && !currentUser.isLocalFallback) {
         try {
           const colRef = collection(db, 'artifacts', appId, 'public', 'data', `orbit_polaroids_${appState.me.roomCode}`);
-          if (selectedVideo) {
-            const vid = await saveVideoChunks(selectedVideo.data);
-            newPolaroid.videoId = vid.id;
-            newPolaroid.videoChunks = vid.n;
-          }
           await addDoc(colRef, newPolaroid);
-          emitPush('drop', `${appState.me.displayName} dropped a ${newPolaroid.isVideo ? 'video ' : ''}Polaroid`, lockMinutes > 0 ? 'A time capsule is sealed for you.' : caption);
+          emitPush('drop', `${appState.me.displayName} pinned a memory to the wall`, newPolaroid.caption);
         } catch (err) {
           console.error('Add globe memory to wall error:', err);
         }
       } else {
-        appState.polaroids.unshift({ id: `local-${now}`, ...newPolaroid, videoData: selectedVideo ? selectedVideo.data : null });
+        appState.polaroids.unshift({ id: `local-${now}`, ...newPolaroid });
         renderDropsVault();
         renderPolaroidWall();
       }
@@ -4364,19 +4489,23 @@
       const now = Date.now();
       const unlockAt = lockMinutes > 0 ? now + lockMinutes * 60 * 1000 : 0;
 
+      const pendingVideo = selectedVideo;
       const newPolaroid = {
         senderUid: appState.me.uid,
         senderDisplayName: appState.me.displayName,
         caption,
         doodleId: appState.me.doodleId || 'heart-orbit',
-        imageData: selectedImageBase64 || null,
-        isVideo: !!selectedVideo,
+        imageData: selectedImageBase64 || (pendingVideo ? pendingVideo.thumb : null) || null,
+        isVideo: !!pendingVideo,
+        whisperData: whisperClip ? whisperClip.data : null,
+        whisperSec: whisperClip ? whisperClip.sec : 0,
         createdAt: now,
         unlockAt,
         openedBy: [appState.me.uid]
       };
 
       closeComposerModal();
+      whisperReset();
       playChime('pulse');
       showToast(
         lockMinutes > 0 ? 'Time-Locked Capsule Sent' : 'Polaroid Dropped',
@@ -4387,12 +4516,19 @@
       if (firebaseReady && db && currentUser && !currentUser.isLocalFallback) {
         try {
           const colRef = collection(db, 'artifacts', appId, 'public', 'data', `orbit_polaroids_${appState.me.roomCode}`);
+          if (pendingVideo) {
+            const vid = await saveVideoChunks(pendingVideo.data);
+            newPolaroid.videoId = vid.id;
+            newPolaroid.videoChunks = vid.n;
+          }
           await addDoc(colRef, newPolaroid);
+          emitPush('drop', `${appState.me.displayName} dropped a ${newPolaroid.isVideo ? 'video ' : ''}Polaroid`, lockMinutes > 0 ? 'A time capsule is sealed for you.' : caption);
         } catch (err) {
           console.error('Polaroid save error:', err);
+          showToast('Could not send', 'The Polaroid did not upload. Check your connection and try again.', 'alert-circle');
         }
       } else {
-        appState.polaroids.unshift({ id: `local-${now}`, ...newPolaroid });
+        appState.polaroids.unshift({ id: `local-${now}`, ...newPolaroid, videoData: pendingVideo ? pendingVideo.data : null });
         renderDropsVault();
         renderPolaroidWall();
       }
@@ -4662,6 +4798,7 @@
 
         const card = document.createElement('div');
         card.className = 'polaroid-frame wall-pol absolute cursor-grab active:cursor-grabbing';
+        { const pc = patinaFor(p.createdAt); if (pc) card.classList.add(pc); }
         card.style.width = `${WALL_CARD_W}px`;
         card.style.left = `${pos.x}px`;
         card.style.top = `${pos.y}px`;
@@ -4669,9 +4806,11 @@
         card.style.zIndex = pos.z;
         if (p.isVideo && !isLocked) card.dataset.vid = p.id;
 
+        const tear = tearFor(p.id, patinaFor(p.createdAt));
+        if (tear) card.classList.add('torn');
         const mediaHtml = isLocked
           ? `<div class="w-full h-full bg-[#1C1C1C]/95 flex flex-col items-center justify-center p-1 text-center text-[#FFF6EB]">
-               <i data-lucide="lock" class="w-4 h-4 mb-1" style="color: #F86A31;"></i>
+               <i data-lucide="lock" class="w-4 h-4 mb-1" style="color: var(--accent-tangerine);"></i>
                <span class="font-mono text-[8px] font-bold countdown-label" style="color: #BFD3C7;" data-unlock="${p.unlockAt}">${formatCountdown(p.unlockAt)}</span>
              </div>`
           : p.imageData
@@ -4681,18 +4820,21 @@
         const deleteBadgeHtml = deletable
           ? `<button type="button" class="wall-del-btn absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center shadow"
                data-created="${p.createdAt}" title="Delete within 30m (${formatDeleteRemaining(p.createdAt)})"
-               style="background:#1C1C1C;color:#FFF6EB;border:1.5px solid #F86A31;z-index:5;">
+               style="background:#1C1C1C;color:#FFF6EB;border:1.5px solid var(--accent-tangerine);z-index:5;">
                <i data-lucide="trash-2" class="w-2.5 h-2.5"></i>
              </button>`
           : '';
 
+        const innerHtml = `
+          <div class="relative aspect-square w-full overflow-hidden rounded-[1px] bg-[#1C1C1C]">${mediaHtml}</div>
+          <div class="cap font-hand font-bold text-[#1C1C1C] truncate text-center">${escWall(isLocked ? 'Sealed' : p.caption)}</div>`;
         card.innerHTML = `
           <div class="washi-tape"></div>
           ${deleteBadgeHtml}
-          <div class="relative aspect-square w-full overflow-hidden rounded-[1px] bg-[#1C1C1C]">${mediaHtml}</div>
-          <div class="cap font-hand font-bold text-[#1C1C1C] truncate text-center">${escWall(isLocked ? 'Sealed' : p.caption)}</div>
+          ${tear ? `<div class="tear-fiber" style="clip-path:${tear.fiber}"></div><div class="tear-body" style="clip-path:${tear.body}">${innerHtml}</div>` : innerHtml}
         `;
 
+        if (p.whisperData && !isLocked) card.querySelector('.aspect-square').insertAdjacentHTML('beforeend', '<div class="absolute bottom-1 right-1 w-5 h-5 rounded-full flex items-center justify-center" style="background:#1C1C1C;color:var(--accent-tangerine);"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/></svg></div>');
         const delBtn = card.querySelector('.wall-del-btn');
         if (delBtn) {
           delBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -4755,19 +4897,24 @@
         imgEl.src = p.imageData;
       } else {
         const svgMarkup = getDoodleSvg(p.doodleId || 'heart-orbit')
-          .replace('viewBox="0 0 120 120"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" style="background:#FFF6EB;color:#1C1C1C;"');
+          .replace('viewBox="0 0 120 120"', 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" style="background:#FFF6EB;color:#1C1C1C;"')
+          .replace(/var\(--accent-tangerine\)/g, accentHex())
+          .replace(/rgb\(var\(--accent-rgb\) \/ ([0-9.]+)\)/g, (m, a) => accRgba(a));
         imgEl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
       }
 
       const vEl = document.getElementById('inspect-video');
       vEl.pause(); vEl.removeAttribute('src'); vEl.load();
       vEl.style.visibility = 'visible';
-      document.getElementById('inspect-play-btn').classList.add('hidden');
+      { const _b = document.getElementById('inspect-play-btn'); _b.classList.add('hidden'); _b.style.display = 'none'; }
       if (p.isVideo) {
         vEl.classList.remove('hidden');
         getVideoSrc(p).then((src) => {
           if (currentInspectedPolaroidId !== p.id) return;
-          vEl.muted = true; vEl.src = src; vEl.load();
+          vEl.muted = true; vEl.defaultMuted = true;
+          vEl.onerror = () => showToast('Video error', `Could not play this clip (code ${vEl.error ? vEl.error.code : '?'}).`, 'video-off');
+          vEl.oncanplay = () => { if (vEl.paused && !document.getElementById('inspect-card').classList.contains('flipped')) playInspectVideo(); };
+          vEl.src = src; vEl.load();
           playInspectVideo();
         }).catch((err) => { console.warn('Video load', err); showToast('Video unavailable', (err && err.message) || 'Could not load this clip.', 'video'); });
       } else {
@@ -4780,6 +4927,7 @@
       document.getElementById('inspect-day').textContent = d ? `${d.toLocaleDateString(undefined, { weekday: 'long' })} at ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : '';
       document.getElementById('inspect-from').textContent = `from ${senderName}`;
       document.getElementById('inspect-card').classList.remove('flipped');
+      { const ic = document.getElementById('inspect-card'); ic.classList.remove('patina-1', 'patina-2', 'patina-3', 'torn'); const pcl = typeof p !== 'undefined' && p ? patinaFor(p.createdAt) : ''; if (pcl) { ic.classList.add(pcl); const tr = tearFor(p.id, pcl); if (tr) { ic.style.setProperty('--tear-clip', tr.body); ic.classList.add('torn'); } } updateWhisperButton(typeof p !== 'undefined' ? p : null); }
       updateInspectDeleteButton();
       document.getElementById('inspect-modal').classList.remove('hidden');
       refreshIcons();
@@ -4788,7 +4936,7 @@
     window.flipInspect = function () {
       const flipped = document.getElementById('inspect-card').classList.toggle('flipped');
       const v = document.getElementById('inspect-video');
-      document.getElementById('inspect-play-btn').classList.add('hidden');
+      { const _b = document.getElementById('inspect-play-btn'); _b.classList.add('hidden'); _b.style.display = 'none'; }
       if (flipped) { v.style.visibility = 'hidden'; v.pause(); }
       else { setTimeout(() => { v.style.visibility = 'visible'; if (v.getAttribute('src')) playInspectVideo(); }, 380); }
     };
@@ -4799,7 +4947,7 @@
       iv.pause();
       iv.removeAttribute('src');
       iv.load();
-      document.getElementById('inspect-play-btn').classList.add('hidden');
+      { const _b = document.getElementById('inspect-play-btn'); _b.classList.add('hidden'); _b.style.display = 'none'; }
       document.getElementById('inspect-modal').classList.add('hidden');
     };
 
@@ -4911,7 +5059,7 @@
     /* hand-drawn-style solid glyph badges; colour follows the theme/weather accent */
     const BADGE_SVG = {"late-nighter": "<path d=\"M33.3 8.2A24 24 0 1 0 52.5 40.3A19 19 0 1 1 33.3 8.2Z\"/><path d=\"M44 14l2.6 6.4L53 23l-6.4 2.6L44 32l-2.6-6.4L35 23l6.4-2.6Z\"/>", "stalker": "<path fill-rule=\"evenodd\" d=\"M4 32C14 18 50 18 60 32C50 46 14 46 4 32ZM32 21a11 11 0 1 0 0 22a11 11 0 1 0 0-22Z\"/><circle cx=\"32\" cy=\"32\" r=\"5.5\"/><path d=\"M32 3l5 11h-10ZM32 61l5-11h-10Z\"/>", "ghost": "<path fill-rule=\"evenodd\" d=\"M32 6C18 6 12 17 12 30V58l7-6 6 6 7-6 7 6 6-6 7 6V30C52 17 46 6 32 6ZM23 28a4 6 0 1 0 8 0a4 6 0 1 0-8 0ZM33 28a4 6 0 1 0 8 0a4 6 0 1 0-8 0Z\"/>", "mood-swings": "<path d=\"M6 40C14 8 26 8 32 32S50 56 58 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M2 46l10-3-4 10ZM62 18l-10 3 4-10Z\"/>", "lore-keeper": "<path fill-rule=\"evenodd\" d=\"M32 3L55 16V48L32 61L9 48V16ZM32 13l9 11-9 11-9-11ZM29 40h6v12h-6Z\"/>", "cheerleader": "<path fill-rule=\"evenodd\" d=\"M32 2L40 24L62 32L40 40L32 62L24 40L2 32L24 24ZM32 26a6 6 0 1 0 0 12a6 6 0 1 0 0-12Z\"/><path d=\"M52 6l3 6 6 3-6 3-3 6-3-6-6-3 6-3ZM12 46l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z\"/>", "unstable-fingers": "<path d=\"M38 2L12 36h15l-5 26L52 26H37Z\"/>"};
     const badgeIcon = (k, px, color) => `<svg viewBox="0 0 64 64" width="${px}" height="${px}" fill="currentColor" aria-hidden="true" style="color:${color}">${BADGE_SVG[k] || ''}</svg>`;
-    const wk = () => Math.floor((Date.now() + 4 * 864e5) / (7 * 864e5));
+    const wk = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 4) / 7); };   // new week starts Sunday, local time
     const blankBadges = () => ({ week: wk(), stats: {}, earned: {}, aw: {}, late: [], lastVibeAt: 0 });
     const bs = { code: '', d: blankBadges() };
     let privacy = { profileVisible: true, badgesVisible: false };
@@ -5090,7 +5238,7 @@
     const _te = trackEvent; trackEvent = function (t) { _te(t); if (t === 'pulse') bump('unstable-fingers'); };
 
     const meta = {};
-    let metaUnsub = null, metaRoom = '', seenRc = null, chipsHtml = '';
+    let metaUnsub = null, metaRoom = '', seenRc = null, chipsHtml = '', metaReady = false;
     const metaRef = (id) => doc(db, ...DATA(), `orbit_meta_${appState.me.roomCode}`, id);
     const dayKey = () => new Date().toISOString().slice(0, 10);
     const yKey = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
@@ -5100,15 +5248,15 @@
       const code = appState.me.roomCode;
       if (!cloud() || !code || metaRoom === code) return;
       if (metaUnsub) metaUnsub();
-      metaRoom = code; seenRc = null; Object.keys(meta).forEach((k) => delete meta[k]);
+      metaRoom = code; seenRc = null; metaReady = false; Object.keys(meta).forEach((k) => delete meta[k]);
       metaUnsub = onSnapshot(collection(db, ...DATA(), `orbit_meta_${code}`), (snap) => {
         snap.forEach((d) => { meta[d.id] = d.data(); });
         const rc = meta.rollcall, cur = rc ? rc.id : '-';
         if (seenRc !== null && rc && cur !== seenRc && rc.startedBy !== appState.me.uid && Date.now() < rc.endsAt) {
           playChime('pulse'); showToast('Roll call!', `${rc.startedByName} wants everyone to check in.`, 'megaphone');
         }
-        seenRc = cur; renderChips(); autoCheckin();
-      }, () => {});
+        seenRc = cur; metaReady = true; renderChips(); renderRitual(); autoCheckin();
+      }, () => { metaReady = true; renderRitual(); });
     }
 
     /* streak: a day counts when everyone (Duo) / at least half (Group, min 2) has checked in */
@@ -5203,7 +5351,7 @@
       if (h !== chipsHtml) { chipsHtml = h; el.innerHTML = h; }
     }
     setInterval(() => { const rc = meta.rollcall; if (rc && Date.now() < rc.endsAt + 1000) renderChips(); }, 1000);
-    const _roe = renderOrbitExtras; renderOrbitExtras = function () { watchMeta(); renderChips(); _roe(); };
+    const _roe = renderOrbitExtras; renderOrbitExtras = function () { watchMeta(); renderChips(); renderRitual(); _roe(); };
 
     /* ---- v3.2: per-room vibe isolation, weather colours, long-press reactions ---- */
     async function hydrateVibeForRoom(code) {
@@ -5227,8 +5375,14 @@
     };
     function applyMood(key) {
       const st = document.documentElement.style, m = MOODS[key];
-      if (m) { st.setProperty('--accent-tangerine', m[0]); st.setProperty('--bg-sage-soft', m[1]); }
-      else { st.removeProperty('--accent-tangerine'); st.removeProperty('--bg-sage-soft'); }
+      const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`; };
+      if (m) {
+        if (!window.accentChosen) { st.setProperty('--accent-tangerine', m[0]); st.setProperty('--accent-rgb', hexRgb(m[0])); }
+        st.setProperty('--bg-sage-soft', m[1]);
+      } else {
+        if (!window.accentChosen) { st.removeProperty('--accent-tangerine'); st.removeProperty('--accent-rgb'); }
+        st.removeProperty('--bg-sage-soft');
+      }
     }
     (function longPressReactions() {
       const card = document.getElementById('paired-partner-card'), tray = document.getElementById('orbit-react-tray');
@@ -5256,6 +5410,315 @@
       } catch (e) { return false; }
     }
     orbitInApp();
+
+    /* ========================================================================
+       ORBIT v3.4: aging polaroids + weekly double-blind wax-seal ritual
+       ======================================================================== */
+    function tornPolygon(seed, amp, step) {
+      let h = 7; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) | 0;
+      const rnd = () => { h = (Math.imul(h, 1664525) + 1013904223) | 0; return (h >>> 0) / 4294967296; };
+      const j = () => { const r = rnd(); return r > 0.93 ? amp * 2.4 : r * amp; };
+      const n = Math.round(100 / step), pts = [];
+      for (let i = 0; i <= n; i++) pts.push([i * step, j()]);
+      for (let i = 1; i <= n; i++) pts.push([100 - j(), i * step]);
+      for (let i = n - 1; i >= 0; i--) pts.push([i * step, 100 - j()]);
+      for (let i = n - 1; i >= 1; i--) pts.push([j(), i * step]);
+      return 'polygon(' + pts.map((q) => q[0].toFixed(1) + '% ' + q[1].toFixed(1) + '%').join(',') + ')';
+    }
+    function tearFor(id, patina) {
+      const lvl = patina === 'patina-3' ? 3 : patina === 'patina-2' ? 2 : patina === 'patina-1' ? 1 : 0;
+      if (!lvl) return null;
+      const amp = [0, 1.1, 2.4, 4.0][lvl];
+      return { body: tornPolygon(id + 'b', amp, 3.2), fiber: tornPolygon(id + 'f', amp * 0.5, 4.5) };
+    }
+    function patinaFor(ts) {
+      const days = (Date.now() - Number(ts || Date.now())) / 864e5;
+      return days < 4 ? '' : days < 15 ? 'patina-1' : days < 31 ? 'patina-2' : 'patina-3';
+    }
+    const RITUAL_PROMPTS = [
+      'What is something you assumed about me when we first met that turned out completely wrong?',
+      'Which memory from this year do you replay the most?',
+      'What is a small thing I do that you secretly love?',
+      'When did you last feel truly proud of me?',
+      'What is a moment we shared that you would bottle up if you could?',
+      'What is something you have been meaning to tell me but never found the moment?',
+      'If we had a free weekend with no limits, what would we do?',
+      'What song reminds you of us, and why?'
+    ];
+    RITUAL_PROMPTS.push(
+      'What is a tiny ritual of ours that you would hate to lose?',
+      'What did you think of me the very first time you saw me?',
+      'What is one thing you want us to try together this year?',
+      'When do you feel closest to me?',
+      'What is a fear you have never fully told me about?',
+      'What is the best thing I have ever done for you, even if I did not know it?'
+    );
+    let ritualSig = '', ritualFetching = '', ritualWaitId = '', ritualSeen = null;
+    const ritualLocal = {};   // week id -> built-in question shown when the shared one could not be fetched or saved
+    const ritualDefault = () => RITUAL_PROMPTS[wk() % RITUAL_PROMPTS.length];
+    /* the active question: this week's, unless last week's was never fully answered, in which case it stays until it is */
+    const ritualId = () => {
+      const cur = wk(); let best = -1;
+      Object.keys(meta).forEach((k) => { const m = /^ritual_(\d+)$/.exec(k); if (m && +m[1] > best) best = +m[1]; });
+      if (best < 0) return `ritual_${cur}`;
+      if (best >= cur) return `ritual_${best}`;
+      const ans = (meta[`ritual_${best}`] || {}).answers || {}, all = everyone();
+      const complete = all.length >= 2 && all.every((a) => ans[a.uid]);
+      return complete ? `ritual_${cur}` : `ritual_${best}`;
+    };
+    let ritualLastId = '';
+    const ritualDoc = () => meta[ritualId()] || {};
+
+    /* ---- questions are pulled from the web; the built-in list is only a safety net ---- */
+    const QUESTION_SOURCES = [
+      { url: 'https://api.truthordarebot.xyz/v1/truth?rating=pg&rating=pg13', pick: (j) => j && j.question },
+      { url: 'https://api.truthordarebot.xyz/v1/wyr?rating=pg&rating=pg13', pick: (j) => j && j.question }
+    ];
+    function cleanQuestion(q) {
+      q = String(q || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      return (q.length >= 18 && q.length <= 170 && /\?$/.test(q)) ? q : '';
+    }
+    async function fetchOnlineQuestion(avoid) {
+      const order = QUESTION_SOURCES.slice().sort(() => Math.random() - 0.5);
+      for (const src of order) {
+        for (let t = 0; t < 1; t++) {
+          try {
+            const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+            const r = await fetch(src.url, { signal: ctl.signal, cache: 'no-store' });
+            clearTimeout(to);
+            if (!r.ok) continue;
+            const q = cleanQuestion(src.pick(await r.json()));
+            if (q && q !== avoid) return { text: q, src: 'online' };
+          } catch (e) { /* try next */ }
+        }
+      }
+      return null;
+    }
+    async function nextQuestion(avoid) {
+      const on = await fetchOnlineQuestion(avoid);
+      if (on) return on;
+      const pool = RITUAL_PROMPTS.filter((x) => x !== avoid);
+      return { text: pool[Math.floor(Math.random() * pool.length)], src: 'built-in' };
+    }
+    /* the current week's question, or null while it is still being fetched */
+    function ritualPrompt() {
+      const d = ritualDoc();
+      if (d.prompt) return d.prompt;
+      if (d.answers && Object.keys(d.answers).length) return RITUAL_PROMPTS[wk() % RITUAL_PROMPTS.length]; // legacy week
+      return ritualLocal[ritualId()] || null;
+    }
+    async function ensureRitualPrompt() {
+      const id = ritualId();
+      if (ritualFetching === id || !cloud()) return;
+      ritualFetching = id;
+      const q = await nextQuestion('');
+      try { if (!(meta[id] && meta[id].prompt)) await setDoc(metaRef(id), { prompt: q.text, promptSrc: q.src, promptRev: 0 }, { merge: true }); }
+      catch (e) {
+        console.warn('Could not save the wax-seal question:', e);
+        ritualLocal[id] = ritualDefault(); ritualFetching = '';
+        showToast('Using a built-in question', 'The shared question could not be saved, so everyone sees the same built-in one this week.', 'info');
+      }
+      ritualSig = ''; renderRitual();
+    }
+    const passNeeded = () => { const total = everyone().length; return appState.roomMode === 'group' ? Math.max(2, Math.ceil(total / 2)) : 2; };
+
+    function renderRitual() {
+      const el = document.getElementById('ritual-card');
+      if (!el || !appState.me.roomCode) return;
+      if (!metaReady) { if (!el.innerHTML.trim()) el.innerHTML = '<p class="font-sans text-xs" style="color: var(--text-muted);">Loading this week\'s question…</p>'; return; }
+      const all = everyone(), d = ritualDoc(), ans = d.answers || {}, me = appState.me.uid, pass = d.pass || null;
+      const mine = ans[me], done = all.filter((a) => ans[a.uid]).length, allIn = all.length >= 2 && done === all.length;
+      const prompt = ritualPrompt();
+
+      /* notify when the partner asks to pass, or when the question changes */
+      const seenKey = pass ? `${pass.at}|${pass.status}|${d.promptRev || 0}` : `-|-|${d.promptRev || 0}`;
+      if (ritualSeen !== null && seenKey !== ritualSeen && pass) {
+        if (pass.status === 'pending' && pass.by !== me && !(pass.agree || {})[me] && !(pass.decline || {})[me]) { playChime('pulse'); showToast(`${pass.byName || 'Your partner'} wants to pass`, 'Open the wax-seal question to pass too or keep it.', 'skip-forward'); }
+        else if (pass.status === 'done' && d.promptRev) { playChime('react'); showToast('New question', 'The wax-seal question was swapped.', 'refresh-cw'); }
+        else if (pass.status === 'declined' && pass.by === me) showToast('Question stays', 'Your partner wants to keep this one.', 'x');
+      }
+      ritualSeen = seenKey;
+      if (prompt) { if (ritualLastId && ritualLastId !== ritualId()) { playChime('react'); showToast('New wax-seal question', 'A fresh question is waiting for you both.', 'sparkles'); } ritualLastId = ritualId(); }
+      const carried = Number(ritualId().split('_')[1]) < wk();
+
+      const sig = JSON.stringify([ritualId(), all.length, allIn, !!mine, done, prompt, pass, (d.passUsed || {})[me] || 0, allIn ? Object.values(ans).map((a) => a.at) : 0]);
+      if (sig === ritualSig) return;
+      ritualSig = sig;
+
+      /* nobody has this week's question yet: the first member (by id) fetches it, others wait then fetch themselves */
+      if (!prompt && all.length >= 2 && cloud()) {
+        const first = all.map((a) => a.uid).sort()[0];
+        if (first === me) ensureRitualPrompt();
+        else if (ritualWaitId !== ritualId()) { ritualWaitId = ritualId(); setTimeout(() => { if (!ritualPrompt()) ensureRitualPrompt(); }, 4000); }
+        const wid = ritualId();
+        setTimeout(() => { if (!ritualPrompt() && ritualId() === wid) { ritualLocal[wid] = ritualDefault(); ritualSig = ''; renderRitual(); } }, 12000);
+      }
+
+      const seal = `<div class="wax-seal ${allIn ? 'cracked' : ''}">O</div>`;
+      const head = `<div class="flex items-start gap-3 mb-3">${seal}<div class="min-w-0"><h3 class="font-display font-bold text-sm" style="color: var(--text-primary);">${carried ? 'Still waiting: wax-seal question' : 'This week\'s wax-seal question'}</h3>${carried ? '<div class="font-mono text-[10px]" style="color: var(--text-muted);">Stays until you both answer. A new one follows after.</div>' : ''}<p class="font-serif italic text-sm mt-0.5" style="color: var(--text-secondary);">${prompt ? esc(prompt) : 'Finding a fresh question…'}</p></div></div>`;
+      let body;
+      if (all.length < 2) body = '<p class="font-sans text-xs" style="color: var(--text-muted);">Waiting for someone to join your Orbit.</p>';
+      else if (!prompt) body = '<p class="font-sans text-xs" style="color: var(--text-muted);">Fetching this week\'s question for everyone…</p>';
+      else if (allIn) body = `<div class="space-y-2 animate-pop-in">${all.map((a) => `<div class="subcard rounded-2xl p-3"><div class="font-display font-bold text-[11px]" style="color: var(--text-secondary);">${esc(a.n)}</div><div class="font-hand text-lg font-bold leading-snug break-words" style="color: var(--text-primary);">${esc(ans[a.uid].text)}</div></div>`).join('')}</div>`;
+      else if (mine) body = `<div class="subcard rounded-2xl p-3 text-center"><div class="font-display font-bold text-xs">Your seal is stamped.</div><div class="font-sans text-[11px] mt-1" style="color: var(--text-muted);">${done} of ${all.length} sealed. Answers open together when everyone has stamped.</div></div>`;
+      else body = `<textarea id="ritual-input" maxlength="400" rows="3" placeholder="Your answer stays hidden until everyone has sealed theirs..." class="w-full px-3.5 py-2.5 rounded-xl font-sans text-sm outline-none border resize-none" style="background: var(--bg-subcard); border-color: var(--border-subtle); color: var(--text-primary);"></textarea><button type="button" onclick="sealRitual()" class="primary-btn w-full mt-2 py-2.5 rounded-xl font-display font-bold text-xs">Stamp my wax seal</button><div class="font-sans text-[11px] mt-1.5 text-center" style="color: var(--text-muted);">${done} of ${all.length} sealed so far</div>`;
+
+      /* ---- pass / skip ---- */
+      let passHtml = '';
+      if (all.length >= 2 && prompt && !allIn) {
+        const usedMine = !!(d.passUsed || {})[me];
+        const btn = 'px-3 py-2 rounded-xl font-display font-bold text-[11px] flex items-center justify-center gap-1.5';
+        if (pass && pass.status === 'pending') {
+          const responded = (pass.agree || {})[me] || (pass.decline || {})[me];
+          if (pass.by === me) passHtml = `<div class="subcard rounded-2xl p-3 mt-3 font-sans text-[11px] flex items-center gap-2" style="color: var(--text-secondary);"><i data-lucide="skip-forward" class="w-4 h-4 shrink-0" style="color: var(--accent-tangerine);"></i><span>You asked to pass. Waiting for your partner to agree…</span></div>`;
+          else if (!responded) passHtml = `<div class="rounded-2xl p-3 mt-3 border" style="background: var(--accent-tangerine-soft); border-color: var(--border-accent);"><div class="font-display font-bold text-xs flex items-center gap-1.5" style="color: var(--text-primary);"><i data-lucide="skip-forward" class="w-4 h-4" style="color: var(--accent-tangerine);"></i>${esc(pass.byName || 'Your partner')} wants to pass this question</div><div class="font-sans text-[11px] mt-1" style="color: var(--text-secondary);">If you pass too, a new question replaces it${mine ? ' (your sealed answer will be cleared)' : ''}.</div><div class="grid grid-cols-2 gap-2 mt-2.5"><button type="button" onclick="answerRitualPass(true)" class="primary-btn ${btn}">Pass too</button><button type="button" onclick="answerRitualPass(false)" class="${btn}" style="background: var(--bg-subcard); color: var(--text-primary); border: 1px solid var(--border-subtle);">Keep it</button></div></div>`;
+          else passHtml = `<div class="font-sans text-[11px] mt-3 text-center" style="color: var(--text-muted);">Response sent. Waiting for the rest…</div>`;
+        } else if (pass && pass.status === 'declined' && pass.by === me) passHtml = `<div class="font-sans text-[11px] mt-3 text-center" style="color: var(--text-muted);">Your partner kept this question. Your pass for this week is used.</div>`;
+        else if (usedMine) passHtml = `<div class="font-sans text-[11px] mt-3 text-center" style="color: var(--text-muted);">You have used your pass for this week.</div>`;
+        else if (!mine) passHtml = `<button type="button" onclick="requestRitualPass()" class="${btn} w-full mt-3" style="background: var(--bg-subcard); color: var(--text-secondary); border: 1px dashed var(--border-subtle);"><i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>Pass this question <span class="font-mono text-[10px]" style="color: var(--text-muted);">(1 per week)</span></button>`;
+        if (pass && pass.status === 'done' && d.promptRev && !passHtml) passHtml = '';
+      }
+      el.innerHTML = head + body + passHtml;
+      refreshIcons();
+    }
+
+    window.sealRitual = async function () {
+      const t = (document.getElementById('ritual-input') || {}).value;
+      const text = String(t || '').trim().slice(0, 400);
+      if (!text || !cloud() || !ritualPrompt()) return showToast('Write your answer first', 'Then stamp the seal.', 'pen-line');
+      try {
+        await setDoc(metaRef(ritualId()), { answers: { [appState.me.uid]: { text, at: Date.now() } } }, { merge: true });
+        playChime('react'); showToast('Sealed', 'Your answer is locked in.', 'check');
+      } catch (e) { showToast('Could not seal', 'Try again in a moment.', 'alert-circle'); }
+    };
+
+    /* one pass per person per week; the partner is notified, and the question only changes if they pass too */
+    window.requestRitualPass = async function () {
+      if (!cloud()) return;
+      const d = ritualDoc(), me = appState.me;
+      if ((d.passUsed || {})[me.uid]) return showToast('Pass already used', 'Each person gets one pass per week.', 'info');
+      if (d.pass && d.pass.status === 'pending') return showToast('Request already open', 'Waiting for your partner to answer.', 'info');
+      if ((d.answers || {})[me.uid]) return showToast('Already sealed', 'You cannot pass after stamping your seal.', 'info');
+      const now = Date.now();
+      try {
+        await updateDoc(metaRef(ritualId()), { pass: { by: me.uid, byName: me.displayName, at: now, status: 'pending', agree: { [me.uid]: now }, decline: {} }, [`passUsed.${me.uid}`]: now });
+        emitPush('skip', `${me.displayName} wants to pass this week's question`, 'Open Orbit to pass too, or keep it.');
+        showToast('Pass requested', 'Your partner has been notified.', 'skip-forward');
+      } catch (e) { showToast('Could not send', 'Try again in a moment.', 'alert-circle'); }
+    };
+    window.answerRitualPass = async function (agree) {
+      const d = ritualDoc(), p = d.pass, me = appState.me, ref = metaRef(ritualId());
+      if (!cloud() || !p || p.status !== 'pending') return;
+      const total = everyone().length, need = passNeeded();
+      try {
+        if (!agree) {
+          const declines = { ...(p.decline || {}), [me.uid]: Date.now() };
+          const dead = total - Object.keys(declines).length < need;
+          await updateDoc(ref, { [`pass.decline.${me.uid}`]: Date.now(), ...(dead ? { 'pass.status': 'declined' } : {}) });
+          if (dead) emitPush('skip', `${me.displayName} kept this week's question`, 'The question stays.');
+          showToast('Kept', 'The question stays.', 'check');
+          return;
+        }
+        const agreeMap = { ...(p.agree || {}), [me.uid]: Date.now() };
+        if (Object.keys(agreeMap).length >= need) {
+          const q = await nextQuestion(d.prompt || '');
+          await updateDoc(ref, { prompt: q.text, promptSrc: q.src, promptRev: (d.promptRev || 0) + 1, answers: {}, 'pass.status': 'done', 'pass.agree': agreeMap, 'pass.doneAt': Date.now() });
+          emitPush('skip', 'New wax-seal question', 'You both passed, so the question was swapped.');
+          showToast('New question', 'You both passed, so it was swapped.', 'refresh-cw');
+        } else {
+          await updateDoc(ref, { [`pass.agree.${me.uid}`]: Date.now() });
+          showToast('Passed', 'Waiting for the rest of the group.', 'skip-forward');
+        }
+      } catch (e) { showToast('Could not update', 'Try again in a moment.', 'alert-circle'); }
+    };
+
+    /* ========================================================================
+       ORBIT v3.5: voice whispers (record up to 15s, play from the Polaroid's back)
+       ======================================================================== */
+    const WHISPER_MAX = 15;
+    let whisperClip = null, whisperRec = null, whisperTimer = null, whisperStream = null, whisperAudio = null, whisperCtx = null;
+    function whisperUi(sec) {
+      const l = document.getElementById('whisper-label'), c = document.getElementById('whisper-clear'), b = document.getElementById('whisper-btn');
+      if (!l) return;
+      if (whisperRec) { l.textContent = `Recording… ${sec || 0}s / ${WHISPER_MAX}s. Tap to stop`; b.classList.add('primary-btn'); }
+      else { b.classList.remove('primary-btn'); l.textContent = whisperClip ? `Whisper ready · ${whisperClip.sec}s` : `Add a ${WHISPER_MAX}s voice whisper`; }
+      c.classList.toggle('hidden', !whisperClip);
+    }
+    window.toggleWhisper = async function () {
+      if (whisperRec) { whisperRec.stop(); return; }
+      if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined') return showToast('Not supported', 'This browser cannot record audio.', 'mic-off');
+      try { whisperStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { return showToast('Microphone blocked', 'Allow microphone access to record a whisper.', 'mic-off'); }
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
+      const rec = new MediaRecorder(whisperStream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 24000 });
+      const parts = [], t0 = Date.now();
+      const tick = setInterval(() => whisperUi(Math.round((Date.now() - t0) / 1000)), 250);
+      rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+      rec.onstop = async () => {
+        clearInterval(tick); clearTimeout(whisperTimer);
+        whisperStream.getTracks().forEach((t) => t.stop()); whisperRec = null;
+        const data = await fileToDataUrl(new Blob(parts, { type: (mime || 'audio/webm').split(';')[0] }));
+        if (data.length > 180000) { whisperClip = null; showToast('Whisper too big', 'Try a shorter one.', 'mic-off'); }
+        else whisperClip = { data, sec: Math.max(1, Math.min(WHISPER_MAX, Math.round((Date.now() - t0) / 1000))) };
+        whisperUi();
+      };
+      whisperRec = rec; rec.start(); whisperUi(0);
+      whisperTimer = setTimeout(() => { if (whisperRec) whisperRec.stop(); }, WHISPER_MAX * 1000);
+    };
+    window.clearWhisper = function () { whisperClip = null; whisperUi(); };
+    function whisperReset() {
+      if (whisperRec) { try { whisperRec.onstop = null; whisperRec.stop(); } catch (e) {} if (whisperStream) whisperStream.getTracks().forEach((t) => t.stop()); whisperRec = null; }
+      clearTimeout(whisperTimer); whisperClip = null; whisperUi();
+    }
+    if (typeof window.openComposerModal === 'function') { const _ocm = window.openComposerModal; window.openComposerModal = function () { whisperReset(); return _ocm.apply(this, arguments); }; }
+
+    function vinylPop() {
+      try {
+        whisperCtx = whisperCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const c = whisperCtx, n = Math.floor(c.sampleRate * 0.07), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6) * 0.5;
+        const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination); src.start();
+      } catch (e) {}
+    }
+    function stopWhisper() {
+      if (whisperAudio) { whisperAudio.pause(); whisperAudio = null; }
+      const r = document.getElementById('whisper-reel'), l = document.getElementById('whisper-btn-label');
+      if (r) r.classList.remove('reel-spin'); if (l) l.textContent = 'Play whisper';
+    }
+    function updateWhisperButton(p) {
+      const b = document.getElementById('inspect-whisper-btn');
+      if (!b) return;
+      stopWhisper();
+      const has = !!(p && p.whisperData);
+      b.classList.toggle('hidden', !has); b.classList.toggle('flex', has);
+    }
+    window.playWhisper = function (ev) {
+      if (ev) ev.stopPropagation();
+      if (whisperAudio) { stopWhisper(); return; }
+      const p = appState.polaroids.find((x) => x.id === currentInspectedPolaroidId);
+      if (!p || !p.whisperData) return;
+      vinylPop();
+      const a = new Audio(p.whisperData); whisperAudio = a;
+      document.getElementById('whisper-reel').classList.add('reel-spin');
+      document.getElementById('whisper-btn-label').textContent = 'Playing… tap to stop';
+      a.onended = () => { vinylPop(); stopWhisper(); };
+      a.onerror = () => { stopWhisper(); showToast('Whisper unavailable', 'Could not play this recording.', 'mic-off'); };
+      setTimeout(() => a.play().catch(() => stopWhisper()), 90);
+    };
+    const _closeInspect = window.closeInspectModal;
+    if (typeof _closeInspect === 'function') window.closeInspectModal = function () { stopWhisper(); return _closeInspect.apply(this, arguments); };
+
+    /* ---- v3.6: put the video inside the Polaroid's front face so it can never sit behind the card ---- */
+    (function mountInspectVideo() {
+      const box = document.querySelector('#inspect-card .inspect-front .aspect-square');
+      const v = document.getElementById('inspect-video'), b = document.getElementById('inspect-play-btn');
+      if (!box || !v || !b) return;
+      v.removeAttribute('onclick');
+      v.addEventListener('click', (e) => { e.stopPropagation(); if (v.paused) playInspectVideo(); else v.pause(); });
+      v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:transparent;';
+      b.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;background:rgba(28,28,28,.35);border:0;align-items:center;justify-content:center;cursor:pointer;display:none;';
+      box.appendChild(v); box.appendChild(b);
+    })();
   </script>
 </body>
 </html>
