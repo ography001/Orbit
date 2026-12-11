@@ -315,51 +315,7 @@
     @media (prefers-reduced-motion: reduce) {
       .inspect-card { transition: none; }
     }
-  
-    /* ===== AGING POLAROIDS, CHRONICLE, DEW, VAULT ===== */
-    .age-0{background:#fff!important}
-    .age-0 .aspect-square::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 45%);pointer-events:none}
-    .age-1{background:#F7EDD8!important}
-    .age-2{background:linear-gradient(135deg,rgba(90,60,20,.14) 0,transparent 9%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#F1E3C4!important}
-    .age-3{background:linear-gradient(135deg,rgba(90,60,20,.2) 0,transparent 10%),#E7D0A0!important}
-    .age-3 .aspect-square img,.age-3 .aspect-square video{filter:sepia(.6) contrast(.95)}
-    .age-3 .aspect-square::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 26px rgba(92,58,20,.65);pointer-events:none}
-    .reel-r{transform-box:fill-box;transform-origin:center}
-    .spinning .reel-r{animation:reelspin 1.1s linear infinite}
-    @keyframes reelspin{to{transform:rotate(360deg)}}
-    .stamp-mark{position:absolute;right:7%;bottom:6%;border:2px solid rgba(150,45,30,.6);color:rgba(150,45,30,.65);font:700 .7rem 'JetBrains Mono',monospace;padding:3px 7px;transform:rotate(-8deg);letter-spacing:.1em;border-radius:3px}
-    #whisper-btn.rec-live{border-color:#E11D48!important;box-shadow:0 0 0 4px rgba(225,29,72,.18);animation:recpulse 1s ease-in-out infinite}
-    @keyframes recpulse{50%{box-shadow:0 0 0 8px rgba(225,29,72,.06)}}
-    .chron{position:relative;color:#3b2a14;padding:18px 14px 24px;isolation:isolate}
-    .chron::before{content:"";position:absolute;inset:0;background:#F4E7CE;background-image:radial-gradient(circle at 20% 10%,rgba(160,110,40,.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(120,80,30,.14),transparent 45%);filter:url(#deckle);z-index:-1;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-    .chron h3,.chron h4{font-family:'Great Vibes',cursive}
-    .chron-cols{column-count:1;column-gap:18px;border-top:2px solid #3b2a14;border-bottom:1px solid #3b2a14;padding:8px 0;margin:10px 0;font:600 .78rem 'Plus Jakarta Sans',sans-serif;line-height:1.5}
-    @media(min-width:520px){.chron-cols{column-count:2}}
-    .cluster{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin:14px 0}
-    .mount{position:relative;background:#fffdf6;padding:7px 7px 5px;box-shadow:0 3px 8px rgba(60,40,10,.25);cursor:pointer;transition:transform .3s,box-shadow .3s}
-    .mount::before,.mount::after{content:"";position:absolute;width:14px;height:14px;background:#3b2a14;opacity:.85}
-    .mount::before{left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)}.mount::after{right:0;bottom:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
-    .mount img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-    .mount .mc{font:700 1.05rem Caveat,cursive;text-align:center;margin-top:3px;line-height:1.1}
-    .mount .md{font:500 .6rem 'JetBrains Mono',monospace;text-align:center;opacity:.7}
-    .mount.tape-on{transform:scale(1.05) rotate(0deg)!important;box-shadow:0 10px 24px rgba(160,70,20,.45)}
-    .pinned-note{background:#f9efd6;border:1px dashed #a07a3a;padding:10px 12px;margin:10px 0;font:700 1.15rem Caveat,cursive;position:relative;transform:rotate(-.8deg)}
-    .dew-moon{color:#FFB24A;animation:moonp 2.4s ease-in-out infinite}
-    @keyframes moonp{50%{filter:drop-shadow(0 0 6px rgba(255,178,74,.9));transform:scale(1.1)}}
-    .dew-note{background:#181818;border:1px solid #2a2218;border-radius:18px;padding:12px 14px;transition:opacity 1s,filter 1s}
-    .dew-note .dt{font:700 1.45rem Caveat,cursive;color:#FFC98A;text-shadow:0 0 10px rgba(255,138,61,.35);line-height:1.15;white-space:pre-wrap;word-break:break-word}
-    .vault-card{background:linear-gradient(160deg,rgba(255,138,61,.1),rgba(120,60,200,.1));border:1px solid var(--border-accent)}
-    .vault-ink{font:700 1.25rem 'Caveat',cursive;min-height:2.6em;word-break:break-all;transition:filter .5s}
-    .vault-ink.blurred{filter:blur(5px);color:var(--accent-tangerine);text-shadow:0 0 12px var(--accent-tangerine);letter-spacing:.08em}
-    .ring{width:46px;height:46px;border-radius:50%;border:2px solid var(--accent-tangerine);background:rgba(248,106,49,.1);box-shadow:0 0 14px rgba(248,106,49,.35);touch-action:none;transition:box-shadow .2s,background .2s}
-    .ring.live{background:rgba(248,106,49,.5);box-shadow:0 0 26px rgba(248,106,49,.85)}
-    .vault-prog{height:3px;border-radius:2px;background:var(--border-subtle);margin-top:8px;overflow:hidden}.vault-prog i{display:block;height:100%;width:0;background:var(--accent-tangerine)}
-    .wax{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6403a,#8f1c1c 70%);box-shadow:inset 0 0 0 5px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;color:rgba(255,235,220,.85);font:700 1.4rem 'Great Vibes',cursive}
-    .wax.empty{background:transparent;border:2px dashed var(--border-accent);box-shadow:none;color:var(--text-muted)}
-    .wax-burst{animation:waxburst .9s ease-out}
-    @keyframes waxburst{0%{transform:scale(.7);opacity:0;filter:blur(6px)}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);filter:none}}
-    @media(prefers-reduced-motion:reduce){.dew-moon,.wax-burst,#whisper-btn.rec-live,.spinning .reel-r{animation:none}}
-</style>
+  </style>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFF6EB" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -616,7 +572,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="dew-moon-btn" onclick="openDew()" aria-label="Open Midnight Dew" class="hidden dew-moon w-8 h-8 rounded-full subcard flex items-center justify-center"><i data-lucide="moon" class="w-4 h-4"></i></button>
         <button type="button" onclick="openComposerModal()"
           class="primary-btn px-3 py-1.5 rounded-full font-display font-bold text-xs flex items-center gap-1.5">
           <i data-lucide="camera" class="w-3.5 h-3.5"></i>
@@ -884,23 +839,6 @@
 
         <div id="locked-drops-list" class="space-y-2.5"></div>
       </div>
-
-      <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4" id="vault-rituals">
-        <h3 class="font-display font-bold text-sm flex items-center gap-2" style="color: var(--text-primary);"><i data-lucide="key-round" class="w-4 h-4" style="color: var(--accent-tangerine);"></i><span>Vault Rituals</span></h3>
-
-        <div class="space-y-2">
-          <div class="font-display text-xs uppercase tracking-wider font-bold" style="color: var(--text-secondary);">Dual-Thumb Vault</div>
-          <p class="font-sans text-[11px]" style="color: var(--text-muted);">A secret only opens when you and another member hold the glowing rings together for 3 seconds.</p>
-          <textarea id="vault-input" maxlength="240" rows="2" placeholder="Seal a secret..." class="w-full px-3.5 py-2.5 rounded-xl font-hand text-2xl outline-none border" style="background: var(--bg-subcard); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
-          <button type="button" onclick="submitVaultSecret()" class="primary-btn w-full py-2.5 rounded-2xl font-display font-bold text-xs">Seal into the Vault</button>
-          <div id="vault-list" class="space-y-2.5"></div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="font-display text-xs uppercase tracking-wider font-bold" style="color: var(--text-secondary);">Double-Blind Wax Seal</div>
-          <div id="wax-box"></div>
-        </div>
-      </div>
     </main>
 
     <!-- ======================================================================
@@ -989,20 +927,15 @@
           <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color: var(--text-primary);">Our Polaroid Wall</h2>
           <p class="font-sans text-xs" style="color: var(--text-secondary);">Scroll • Drag to arrange • Tap to flip</p>
         </div>
-        <button type="button" id="wall-scatter-btn" onclick="shuffleWallPositions()"
+        <button type="button" onclick="shuffleWallPositions()"
           class="sage-banner px-3 py-1.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5 shrink-0" style="color: var(--text-primary);">
           <i data-lucide="shuffle" class="w-3.5 h-3.5" style="color: var(--accent-tangerine);"></i>
           <span>Scatter</span>
         </button>
       </div>
 
-      <div class="flex gap-1 p-1 rounded-2xl subcard mb-2.5 shrink-0" id="wall-view-toggle">
-        <button type="button" id="wv-wall" onclick="setWallView('wall')" class="subcard-active flex-1 py-2 rounded-xl font-display font-bold text-xs">Polaroid Wall</button>
-        <button type="button" id="wv-chron" onclick="setWallView('chron')" class="flex-1 py-2 rounded-xl font-display font-bold text-xs" style="color: var(--text-secondary);">Chronicle Album</button>
-      </div>
       <div id="polaroid-wall-board" class="polaroid-board rounded-[2rem] border shadow-inner"
         style="border-color: var(--border-subtle);"></div>
-      <div id="chronicle-view" class="hidden pb-4"></div>
     </main>
 
     <!-- ======================================================================
@@ -1143,7 +1076,6 @@
           <span id="notif-state-label" class="font-mono text-[11px]" style="color: var(--accent-tangerine);">Off</span>
         </button>
         <p id="notif-status-line" class="font-sans text-[11px] -mt-1 px-1" style="color: var(--text-muted);"></p>
-        <button type="button" onclick="toggleDewPreview()" class="w-full subcard p-3 rounded-2xl flex items-center justify-between text-xs font-display font-bold"><span class="flex items-center gap-2"><i data-lucide="moon" class="w-4 h-4" style="color: var(--accent-tangerine);"></i>Always show Midnight moon</span><span id="dew-preview-label" class="font-mono text-[11px]" style="color: var(--accent-tangerine);">Off</span></button>
       </div>
 
       <div class="space-y-2 pt-1">
@@ -1227,23 +1159,6 @@
     </div>
   </div>
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="deckle" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9"/></filter></svg>
-
-  <div id="dew-modal" class="hidden fixed inset-0 z-[55] flex flex-col" style="background:#111111;color:#F3E6D3;">
-    <div class="flex items-center justify-between p-4">
-      <div><div class="font-display font-extrabold text-lg" style="color:#FFB24A;">Midnight Dew</div><div class="font-sans text-[11px]" style="color:#a89a86;">Notes fade from 6 AM and are gone by noon, unless pinned.</div></div>
-      <button type="button" onclick="closeDew()" aria-label="Close Midnight Dew" class="w-9 h-9 rounded-full flex items-center justify-center" style="background:#1d1d1d;color:#F3E6D3;"><i data-lucide="x" class="w-4 h-4"></i></button>
-    </div>
-    <div id="dew-list" class="flex-1 overflow-y-auto px-4 space-y-3 pb-4"></div>
-    <div class="p-4" style="border-top:1px solid #262626;">
-      <textarea id="dew-input" maxlength="280" rows="2" placeholder="What is keeping you up?" class="w-full rounded-2xl p-3 font-hand text-2xl outline-none" style="background:#1a1a1a;color:#F3E6D3;border:1px solid #2b2b2b;"></textarea>
-      <div class="flex gap-2 mt-2">
-        <button type="button" id="dew-mic" onclick="toggleDewRecord()" class="px-4 py-3 rounded-2xl font-display font-bold text-xs flex items-center gap-1.5" style="background:#1d1d1d;color:#FFB24A;border:1px solid #3a2a14;"><i data-lucide="mic" class="w-4 h-4"></i><span id="dew-mic-label">Whisper</span></button>
-        <button type="button" onclick="submitDew()" class="flex-1 py-3 rounded-2xl font-display font-bold text-sm" style="background:#FF8A3D;color:#111;">Release to the night</button>
-      </div>
-    </div>
-  </div>
-
   <div id="composer-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3.5">
     <div class="w-full max-w-md glass-panel rounded-3xl p-5 animate-pop-in max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3.5">
@@ -1273,13 +1188,6 @@
           </div>
         </label>
         <input id="polaroid-file-input" type="file" accept="image/*,video/*" class="hidden" onchange="handleImageSelected(event)" />
-      </div>
-
-      <div class="mb-3.5">
-        <button type="button" id="whisper-btn" onclick="toggleWhisperRecord()" class="w-full subcard px-3.5 py-3 rounded-2xl flex items-center gap-2.5 border-2" style="border-color: var(--border-subtle);">
-          <span class="w-9 h-9 rounded-full tangerine-pill flex items-center justify-center shrink-0"><i data-lucide="mic" class="w-4 h-4"></i></span>
-          <span class="text-left min-w-0"><span id="whisper-label" class="block font-display font-bold text-xs" style="color: var(--text-primary);">Add a 15s voice whisper</span><span class="block font-sans text-[11px]" style="color: var(--text-secondary);">Tap to record, tap again to stop</span></span>
-        </button>
       </div>
 
       <div class="mb-3.5">
@@ -1338,12 +1246,6 @@
           <div id="inspect-date" class="font-hand font-bold leading-none my-3" style="font-size:clamp(2.2rem,11vw,4.2rem);color:#1C1C1C"></div>
           <div id="inspect-day" class="font-hand font-bold text-[#6F7170]" style="font-size:clamp(1.1rem,5vw,1.8rem)"></div>
           <div id="inspect-from" class="font-hand font-bold mt-5" style="font-size:clamp(1.4rem,6vw,2.2rem);color:#F86A31"></div>
-          <div id="inspect-back-cap" class="font-hand font-bold text-center mt-2" style="font-size:clamp(1.2rem,5vw,1.8rem);color:#3b2a14"></div>
-          <button type="button" id="inspect-reel" class="hidden mt-4 flex flex-col items-center gap-1" onclick="event.stopPropagation(); toggleInspectWhisper()" aria-label="Play voice whisper">
-            <svg viewBox="0 0 80 44" width="110" height="60"><rect x="2" y="2" width="76" height="40" rx="6" fill="none" stroke="#3b2a14" stroke-width="2.5"/><g class="reel-r"><circle cx="24" cy="22" r="11" fill="none" stroke="#3b2a14" stroke-width="2.5"/><path d="M24 12v6M24 26v6M14 22h6M28 22h6" stroke="#3b2a14" stroke-width="2.5" stroke-linecap="round"/></g><g class="reel-r"><circle cx="56" cy="22" r="11" fill="none" stroke="#3b2a14" stroke-width="2.5"/><path d="M56 12v6M56 26v6M46 22h6M60 22h6" stroke="#3b2a14" stroke-width="2.5" stroke-linecap="round"/></g></svg>
-            <span class="font-hand font-bold text-lg" style="color:#3b2a14">Tap the reel to listen</span>
-          </button>
-          <div id="inspect-stamp" class="hidden stamp-mark"></div>
         </div>
       </div>
     </div>
@@ -1428,8 +1330,18 @@
        FIREBASE & APPLICATION LOGIC
        ======================================================================== -->
   <script type="module">
-    const _n=()=>{throw new Error('Firebase unavailable in preview')};
-    const initializeApp=_n,getAuth=_n,GoogleAuthProvider=function(){},signInWithPopup=_n,signInWithRedirect=_n,getRedirectResult=_n,setPersistence=_n,browserLocalPersistence=0,createUserWithEmailAndPassword=_n,signInWithEmailAndPassword=_n,signInAnonymously=_n,sendPasswordResetEmail=_n,signInWithCustomToken=_n,signOut=_n,onAuthStateChanged=_n,deleteUser=_n,getFirestore=_n,doc=_n,getDoc=_n,setDoc=_n,addDoc=_n,updateDoc=_n,deleteDoc=_n,onSnapshot=_n,collection=_n,query=_n,where=_n,getDocs=_n,arrayUnion=_n,arrayRemove=_n,getMessaging=_n,getToken=_n,deleteToken=_n,fcmSupported=async()=>false;
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+      setPersistence, browserLocalPersistence,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail,
+      signInAnonymously, signInWithCustomToken, signOut, onAuthStateChanged, deleteUser
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, addDoc, updateDoc,
+      deleteDoc, onSnapshot, collection, query, where, getDocs, arrayUnion, arrayRemove
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getMessaging, getToken, deleteToken, isSupported as fcmSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
     window.addEventListener('unhandledrejection', (e) => {
       if (e.reason && String(e.reason).includes('analytics')) {
@@ -2833,7 +2745,7 @@
     }
 
     async function purgeRoom(code) {
-      for (const col of ['orbit_members_', 'orbit_polaroids_', 'orbit_locations_', 'orbit_meta_', 'orbit_media_', 'orbit_profiles_', 'orbit_badges_', 'orbit_dew_', 'orbit_vault_', 'orbit_wax_']) {
+      for (const col of ['orbit_members_', 'orbit_polaroids_', 'orbit_locations_', 'orbit_meta_', 'orbit_media_', 'orbit_profiles_', 'orbit_badges_']) {
         try {
           const snap = await getDocs(collection(db, ...DATA(), col + code));
           for (const d of snap.docs) await deleteDoc(d.ref);
@@ -3093,7 +3005,6 @@
     const fileToDataUrl = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
 
     function resetVideoComposer() {
-      resetWhisper();
       selectedVideo = null;
       const v = document.getElementById('composer-preview-video');
       v.pause(); v.removeAttribute('src'); v.classList.add('hidden');
@@ -3320,408 +3231,6 @@
       board.querySelectorAll('[data-vid]').forEach((c) => wallVidObserver.observe(c));
     }
 
-
-    /* ========================================================================
-       AGING POLAROIDS + VOICE WHISPERS
-       ======================================================================== */
-    const _g = (id) => document.getElementById(id);
-    const ageClass = (t) => { const d = (Date.now() - (t || Date.now())) / 864e5; return d < 4 ? 'age-0' : d < 15 ? 'age-1' : d <= 30 ? 'age-2' : 'age-3'; };
-    const WHISPER_BADGE = '<span class="absolute -top-2 -left-2 w-5 h-5 rounded-full flex items-center justify-center" style="background:#1C1C1C;border:1.5px solid #F86A31;z-index:5;"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#FFF6EB" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>';
-    const sImg = (u) => (typeof safeImg === 'function' ? safeImg(u) : u);
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    let orbitAC = null;
-    const getAC = () => { if (!orbitAC) orbitAC = new (window.AudioContext || window.webkitAudioContext)(); if (orbitAC.state === 'suspended') orbitAC.resume(); return orbitAC; };
-
-    function vinylPop() {
-      try {
-        const ac = getAC(), n = Math.floor(ac.sampleRate * 0.06), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
-        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
-        const src = ac.createBufferSource(); src.buffer = b;
-        const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200;
-        const g = ac.createGain(); g.gain.value = 0.5;
-        src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
-      } catch (e) {}
-    }
-
-    async function recordClip(maxMs) {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
-      const rec = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 24000 });
-      const parts = []; rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
-      const t0 = Date.now(); let done; const fin = new Promise((r) => { done = r; });
-      rec.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        done({ data: await fileToDataUrl(new Blob(parts, { type: (mime || 'audio/webm').split(';')[0] })), ms: Date.now() - t0 });
-      };
-      rec.start();
-      const timer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, maxMs);
-      return { stop() { clearTimeout(timer); if (rec.state === 'recording') rec.stop(); return fin; } };
-    }
-
-    let selectedWhisper = null, whisperRec = null, whisperTick = null;
-    function resetWhisper() {
-      selectedWhisper = null; clearInterval(whisperTick);
-      if (whisperRec) { whisperRec.stop(); whisperRec = null; }
-      const b = _g('whisper-btn'), l = _g('whisper-label');
-      if (b) b.classList.remove('rec-live');
-      if (l) l.textContent = 'Add a 15s voice whisper';
-    }
-    window.toggleWhisperRecord = async function () {
-      const btn = _g('whisper-btn'), lab = _g('whisper-label');
-      if (whisperRec) {
-        const r = whisperRec; whisperRec = null; clearInterval(whisperTick); btn.classList.remove('rec-live');
-        const clip = await r.stop();
-        if (clip.ms < 600) { lab.textContent = 'Too short. Tap to try again'; return; }
-        selectedWhisper = clip;
-        lab.textContent = `Whisper ready • ${Math.round(clip.ms / 1000)}s (tap to re-record)`;
-        return;
-      }
-      try { whisperRec = await recordClip(15000); }
-      catch (e) { showToast('Microphone needed', 'Allow microphone access to record a whisper.', 'mic-off'); return; }
-      selectedWhisper = null;
-      const t0 = Date.now(); btn.classList.add('rec-live');
-      whisperTick = setInterval(() => {
-        const s = Math.floor((Date.now() - t0) / 1000);
-        lab.textContent = `Recording… 0:${String(s).padStart(2, '0')} / 0:15`;
-        if (s >= 15 && whisperRec) toggleWhisperRecord();
-      }, 250);
-    };
-
-    let whisperAudio = null;
-    function stopWhisperPlayback() {
-      if (whisperAudio) { whisperAudio.pause(); whisperAudio = null; }
-      const r = _g('inspect-reel'); if (r) r.classList.remove('spinning');
-    }
-    function playWhisperClip(data) {
-      return new Promise((res) => {
-        vinylPop();
-        const a = new Audio(data); whisperAudio = a;
-        a.onended = a.onerror = () => { vinylPop(); if (whisperAudio === a) whisperAudio = null; res(); };
-        a.play().catch(() => res());
-      });
-    }
-    window.toggleInspectWhisper = async function () {
-      const reel = _g('inspect-reel');
-      if (whisperAudio) { stopWhisperPlayback(); return; }
-      const p = appState.polaroids.find((x) => x.id === currentInspectedPolaroidId);
-      if (!p || !p.whisperData) return;
-      reel.classList.add('spinning');
-      await playWhisperClip(p.whisperData);
-      reel.classList.remove('spinning');
-    };
-    function setupInspectExtras(p) {
-      const card = _g('inspect-card');
-      const age = ageClass(p.createdAt);
-      card.querySelectorAll('.inspect-front,.inspect-back').forEach((el) => { el.className = el.className.replace(/\bage-\d\b/g, '').trim() + ' ' + age; });
-      stopWhisperPlayback();
-      _g('inspect-reel').classList.toggle('hidden', !p.whisperData);
-      _g('inspect-back-cap').textContent = p.caption ? `“${p.caption}”` : '';
-      const st = _g('inspect-stamp'), d = p.createdAt ? new Date(p.createdAt) : null;
-      st.classList.toggle('hidden', age !== 'age-3');
-      st.textContent = d ? 'ORBIT ' + d.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase() : '';
-    }
-
-    /* ========================================================================
-       ROOM CHRONICLE + LIVING SOUNDTRACK
-       ======================================================================== */
-    let wallView = 'wall', chronMonth = null, TAPE = null;
-    window.setWallView = function (v) {
-      wallView = v; stopTape();
-      _g('polaroid-wall-board').classList.toggle('hidden', v !== 'wall');
-      _g('chronicle-view').classList.toggle('hidden', v !== 'chron');
-      const sc = _g('wall-scatter-btn'); if (sc) sc.classList.toggle('hidden', v !== 'wall');
-      _g('wv-wall').className = (v === 'wall' ? 'subcard-active' : '') + ' flex-1 py-2 rounded-xl font-display font-bold text-xs';
-      _g('wv-chron').className = (v === 'chron' ? 'subcard-active' : '') + ' flex-1 py-2 rounded-xl font-display font-bold text-xs';
-      _g('wv-wall').style.color = v === 'wall' ? '' : 'var(--text-secondary)';
-      _g('wv-chron').style.color = v === 'chron' ? '' : 'var(--text-secondary)';
-      if (v === 'chron') renderChronicle(); else renderPolaroidWall();
-    };
-    const monthKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
-    const monthLabel = (k) => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); };
-    function chronItems() {
-      const me = appState.me.uid, now = Date.now();
-      return appState.polaroids.filter((p) => !(p.unlockAt && p.unlockAt > now) && Array.isArray(p.openedBy) && p.openedBy.includes(me)).sort((a, b) => a.createdAt - b.createdAt);
-    }
-    function renderChronicle() {
-      const box = _g('chronicle-view'); if (!box) return;
-      const all = chronItems(), pins = DEW.items.filter((i) => i.pinned);
-      const months = [...new Set([...all.map((p) => monthKey(p.createdAt)), ...pins.map((i) => monthKey(i.createdAt)), monthKey(Date.now())])].sort().reverse();
-      if (!chronMonth || !months.includes(chronMonth)) chronMonth = months[0];
-      const items = all.filter((p) => monthKey(p.createdAt) === chronMonth);
-      const notes = pins.filter((i) => monthKey(i.createdAt) === chronMonth);
-      const who = (p) => resolveSenderLabel(p);
-      const counts = {}; items.forEach((p) => { const n = who(p); counts[n] = (counts[n] || 0) + 1; });
-      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-      const days = {}; items.forEach((p) => { const k = new Date(p.createdAt).getDate(); days[k] = (days[k] || 0) + 1; });
-      const busy = Object.entries(days).sort((a, b) => b[1] - a[1])[0];
-      const whispers = items.filter((p) => p.whisperData).length, vids = items.filter((p) => p.isVideo).length;
-      const lines = items.length ? [
-        `<b>${items.length}</b> moment${items.length === 1 ? '' : 's'} pinned this month.`,
-        top ? `Most drops: <b>${escWall(top[0])}</b> (${top[1]}).` : '',
-        busy && busy[1] > 1 ? `Busiest day: the <b>${busy[0]}</b>th, ${busy[1]} drops.` : '',
-        whispers ? `<b>${whispers}</b> voice whisper${whispers === 1 ? '' : 's'} on tape.` : '',
-        vids ? `<b>${vids}</b> moving memor${vids === 1 ? 'y' : 'ies'}.` : '',
-        notes.length ? `<b>${notes.length}</b> midnight note${notes.length === 1 ? '' : 's'} kept.` : ''
-      ].filter(Boolean) : ['A quiet month so far. Drop a Polaroid to start the page.'];
-      let clusters = '';
-      for (let i = 0; i < items.length; i += 4) {
-        clusters += '<div class="cluster">' + items.slice(i, i + 4).map((p, j) => {
-          const d = new Date(p.createdAt);
-          const img = p.imageData ? `<img src="${sImg(p.imageData)}" alt="" />` : `<div style="aspect-ratio:1;background:#FFF6EB;padding:8px;color:#1C1C1C">${getDoodleSvg(p.doodleId || 'heart-orbit')}</div>`;
-          return `<div class="mount" data-pid="${p.id}" style="transform:rotate(${[-2.5, 2, 1.5, -2][j % 4]}deg)" onclick="inspectPolaroid('${p.id}')">${img}<div class="mc">${escWall(p.caption)}${p.whisperData ? ' •' : ''}</div><div class="md">${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${escWall(who(p))}</div></div>`;
-        }).join('') + '</div>';
-      }
-      box.innerHTML = `<div class="chron">
-        <div class="flex items-start justify-between gap-2">
-          <h3 style="font-size:2rem;line-height:1.1">${monthLabel(chronMonth)} Chronicle</h3>
-          <select aria-label="Archive drawer" onchange="chronMonth=this.value;renderChronicle()" style="background:#f9efd6;color:#3b2a14;border:1px solid #a07a3a;border-radius:8px;padding:4px 6px;font:600 .72rem 'Plus Jakarta Sans'">${months.map((m) => `<option value="${m}" ${m === chronMonth ? 'selected' : ''}>${monthLabel(m)}</option>`).join('')}</select>
-        </div>
-        <button type="button" id="tape-btn" onclick="toggleTape()" class="mt-2 px-4 py-2 rounded-full font-display font-bold text-xs flex items-center gap-2" style="background:#3b2a14;color:#F4E7CE">Play This Month’s Tape</button>
-        <div class="chron-cols">${lines.map((l) => `<div>• ${l}</div>`).join('')}</div>
-        ${clusters}
-        ${notes.map((n) => `<div class="pinned-note">${n.text ? escWall(n.text) : 'A whispered night note'}<div style="font:500 .6rem 'JetBrains Mono',monospace;opacity:.7;margin-top:4px">${escWall(n.authorName || '')} • ${new Date(n.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} • pinned from Midnight Dew</div></div>`).join('')}
-      </div>`;
-    }
-
-    function startTapeMusic() {
-      const ac = getAC(), master = ac.createGain(); master.gain.value = 0.5;
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1700;
-      lp.connect(master); master.connect(ac.destination);
-      const chords = [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 53]];
-      const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-      const tone = (m, type, vol, att, dur) => {
-        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-        o.type = type; o.frequency.value = hz(m); o.detune.value = (Math.random() - 0.5) * 12;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(lp); o.start(t); o.stop(t + dur + 0.05);
-      };
-      let b = 0;
-      const pat = [0, 1, 2, 3, 2, 1, 2, 3];
-      const timer = setInterval(() => {
-        const ch = chords[Math.floor(b / 8) % 4];
-        if (b % 8 === 0) ch.forEach((m) => tone(m, 'sine', 0.07, 0.6, 3.4));
-        tone(ch[pat[b % 8]] + 12, 'triangle', 0.09, 0.01, 1.1);
-        b++;
-      }, 420);
-      return {
-        master,
-        duck() { master.gain.cancelScheduledValues(ac.currentTime); master.gain.linearRampToValueAtTime(0.075, ac.currentTime + 0.7); },
-        swell() { master.gain.cancelScheduledValues(ac.currentTime); master.gain.linearRampToValueAtTime(0.5, ac.currentTime + 1.4); },
-        stop() { clearInterval(timer); master.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.5); setTimeout(() => master.disconnect(), 700); }
-      };
-    }
-    function stopTape() {
-      if (!TAPE) return;
-      TAPE.cancel = true; TAPE.music.stop(); stopWhisperPlayback();
-      document.querySelectorAll('.mount.tape-on').forEach((m) => m.classList.remove('tape-on'));
-      TAPE = null;
-      const b = _g('tape-btn'); if (b) b.textContent = 'Play This Month’s Tape';
-    }
-    window.toggleTape = async function () {
-      if (TAPE) { stopTape(); return; }
-      const items = chronItems().filter((p) => monthKey(p.createdAt) === chronMonth);
-      const t = TAPE = { cancel: false, music: startTapeMusic() };
-      _g('tape-btn').textContent = 'Stop the Tape';
-      for (const p of items) {
-        if (t.cancel) return;
-        const el = document.querySelector(`.mount[data-pid="${p.id}"]`);
-        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('tape-on'); }
-        if (p.whisperData) { t.music.duck(); await sleep(700); if (t.cancel) return; await playWhisperClip(p.whisperData); if (t.cancel) return; t.music.swell(); await sleep(1200); }
-        else await sleep(3200);
-        if (el) el.classList.remove('tape-on');
-      }
-      await sleep(1500);
-      if (!t.cancel) stopTape();
-    };
-
-    /* ========================================================================
-       MIDNIGHT DEW (insomnia lounge)
-       ======================================================================== */
-    const DEW = { items: [], unsub: null, rec: null, clip: null, tick: null };
-    const VAULT = { items: [], unsub: null, hold: null, since: {}, iv: null, sig: '' };
-    const WAX = { docs: {}, unsub: null };
-    const dewForced = () => localStorage.getItem('orbit_dew_force') === '1';
-    function updateDewMoon() {
-      const d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
-      const b = _g('dew-moon-btn'); if (b) b.classList.toggle('hidden', !(mins < 330 || dewForced()));
-      const l = _g('dew-preview-label'); if (l) l.textContent = dewForced() ? 'On' : 'Off';
-    }
-    setInterval(updateDewMoon, 60000);
-    window.toggleDewPreview = function () { localStorage.setItem('orbit_dew_force', dewForced() ? '0' : '1'); updateDewMoon(); };
-    const dewStart = (t) => { const c = new Date(t), s = new Date(c); s.setHours(6, 0, 0, 0); if (s <= c) s.setDate(s.getDate() + 1); return s.getTime(); };
-    const dewOpacity = (i, now) => { const s = dewStart(i.createdAt); return now < s ? 1 : 1 - (now - s) / (6 * 3600e3); };
-    window.openDew = function () { _g('dew-modal').classList.remove('hidden'); renderDew(); refreshIcons(); clearInterval(DEW.tick); DEW.tick = setInterval(renderDew, 60000); };
-    window.closeDew = function () { _g('dew-modal').classList.add('hidden'); clearInterval(DEW.tick); };
-    function renderDew() {
-      const list = _g('dew-list'); if (!list || _g('dew-modal').classList.contains('hidden')) return;
-      const now = Date.now();
-      const vis = DEW.items.filter((i) => i.pinned || dewOpacity(i, now) > 0).sort((a, b) => b.createdAt - a.createdAt);
-      list.innerHTML = vis.length ? vis.map((i) => {
-        const o = i.pinned ? 1 : Math.max(0.15, dewOpacity(i, now));
-        return `<div class="dew-note" style="opacity:${o};filter:blur(${((1 - o) * 3).toFixed(1)}px)">
-          ${i.text ? `<div class="dt">${escWall(i.text)}</div>` : ''}
-          ${i.audio ? `<button type="button" onclick="playDew('${i.id}')" class="mt-2 px-3 py-1.5 rounded-full font-display font-bold text-xs flex items-center gap-1.5" style="background:#241a0e;color:#FFB24A;border:1px solid #3a2a14"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5v14l11-7z" fill="#FFB24A"/></svg>Play whisper</button>` : ''}
-          <div class="flex items-center justify-between mt-2"><span class="font-mono text-[10px]" style="color:#7d705f">${escWall(i.authorName || 'Someone')} • ${new Date(i.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
-          <button type="button" onclick="pinDew('${i.id}')" aria-label="Pin to Chronicle" title="${i.pinned ? 'Pinned to Chronicle' : 'Pin to Chronicle'}" style="opacity:${i.pinned ? 1 : 0.6}"><span class="wax" style="width:30px;height:30px;font-size:.9rem">${i.pinned ? 'O' : ''}</span></button></div></div>`;
-      }).join('') : '<div class="text-center font-hand text-2xl pt-10" style="color:#7d705f">The night is quiet…</div>';
-    }
-    window.toggleDewRecord = async function () {
-      const lab = _g('dew-mic-label');
-      if (DEW.rec) { const r = DEW.rec; DEW.rec = null; const c = await r.stop(); DEW.clip = c.ms > 600 ? c : null; lab.textContent = DEW.clip ? `Whisper ${Math.round(c.ms / 1000)}s ✓` : 'Whisper'; return; }
-      try { DEW.rec = await recordClip(15000); lab.textContent = 'Recording…'; DEW.clip = null; setTimeout(() => { if (DEW.rec) toggleDewRecord(); }, 15200); }
-      catch (e) { showToast('Microphone needed', 'Allow microphone access to record.', 'mic-off'); }
-    };
-    window.submitDew = async function () {
-      if (DEW.rec) await toggleDewRecord();
-      const text = _g('dew-input').value.trim();
-      if (!text && !DEW.clip) return;
-      const item = { authorUid: appState.me.uid, authorName: appState.me.displayName, text, audio: DEW.clip ? DEW.clip.data : null, createdAt: Date.now(), pinned: false };
-      _g('dew-input').value = ''; DEW.clip = null; _g('dew-mic-label').textContent = 'Whisper';
-      if (cloud()) { try { await addDoc(collection(db, ...DATA(), `orbit_dew_${appState.me.roomCode}`), item); } catch (e) { showToast('Could not send', 'Try again.', 'moon'); } }
-      else { DEW.items.unshift({ id: 'local-' + item.createdAt, ...item }); renderDew(); }
-    };
-    window.pinDew = async function (id) {
-      const i = DEW.items.find((x) => x.id === id); if (!i) return;
-      i.pinned = !i.pinned; renderDew();
-      if (cloud()) { try { await updateDoc(doc(db, ...DATA(), `orbit_dew_${appState.me.roomCode}`, id), { pinned: i.pinned }); } catch (e) {} }
-      if (i.pinned) showToast('Pinned to Chronicle', 'This note will stay in the album.', 'bookmark');
-    };
-    window.playDew = function (id) { const i = DEW.items.find((x) => x.id === id); if (i && i.audio) { stopWhisperPlayback(); playWhisperClip(i.audio); } };
-
-    /* ========================================================================
-       VAULT RITUALS: dual-thumb secrets + double-blind wax seal
-       ======================================================================== */
-    const PROMPTS = [
-      'What did you assume about me when we first met that turned out completely wrong?', 'Which memory from this year do you replay the most?',
-      'What is something small I do that you secretly love?', 'What is a fear you have not told this group about?',
-      'Which song is basically my theme tune, and why?', 'What is the funniest thing you have seen me do?',
-      'What is one thing you want us to do before the year ends?', 'When did you feel most proud of me recently?',
-      'What is a compliment you have been holding back?', 'What was the best day we have had together, and what made it so?',
-      'If our Orbit were a movie, what is the genre and who plays me?', 'What is something you wish I asked you more often?',
-      'What is a habit of mine you would never change?', 'What is the kindest thing someone here did for you this month?',
-      'Describe each of us in three words.', 'What is a risk you want to take next year?'
-    ];
-    function weekInfo() {
-      const d = new Date(), t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
-      t.setUTCDate(t.getUTCDate() + 4 - day);
-      const y = t.getUTCFullYear(), w = Math.ceil((((t - Date.UTC(y, 0, 1)) / 864e5) + 1) / 7);
-      return { key: `${y}-W${String(w).padStart(2, '0')}`, n: y * 53 + w };
-    }
-    const glyphs = (n) => Array.from({ length: Math.min(Math.max(n, 6), 40) }, (_, i) => '◬⌬⍟✧☍⌘✶⟁⋔≋'[(i * 7 + n) % 10]).join('');
-
-    function startRitualListeners() {
-      stopRitualListeners();
-      if (!cloud()) { renderRituals(); return; }
-      const code = appState.me.roomCode, base = DATA();
-      DEW.unsub = onSnapshot(collection(db, ...base, `orbit_dew_${code}`), (snap) => {
-        DEW.items = []; const now = Date.now();
-        snap.forEach((d) => {
-          const x = { id: d.id, ...d.data() };
-          if (!x.pinned && dewOpacity(x, now) <= 0) { if (x.authorUid === appState.me.uid) deleteDoc(d.ref).catch(() => {}); return; }
-          DEW.items.push(x);
-        });
-        renderDew(); if (wallView === 'chron') renderChronicle();
-      }, () => {});
-      VAULT.unsub = onSnapshot(collection(db, ...base, `orbit_vault_${code}`), (snap) => {
-        VAULT.items = []; snap.forEach((d) => VAULT.items.push({ id: d.id, ...d.data() }));
-        VAULT.items.sort((a, b) => b.createdAt - a.createdAt);
-        const sig = VAULT.items.map((v) => v.id).join(',');
-        if (sig !== VAULT.sig) { VAULT.sig = sig; renderVaultSecrets(); }
-      }, () => {});
-      WAX.unsub = onSnapshot(collection(db, ...base, `orbit_wax_${code}`), (snap) => {
-        WAX.docs = {}; snap.forEach((d) => { WAX.docs[d.id] = d.data(); }); renderWaxSeal();
-      }, () => {});
-      clearInterval(VAULT.iv); VAULT.iv = setInterval(updateVaultState, 250);
-    }
-    function stopRitualListeners() {
-      [DEW, VAULT, WAX].forEach((o) => { if (o.unsub) { o.unsub(); o.unsub = null; } });
-      clearInterval(VAULT.iv); DEW.items = []; VAULT.items = []; VAULT.sig = ''; WAX.docs = {};
-    }
-    function renderRituals() { renderVaultSecrets(); renderWaxSeal(); }
-
-    window.submitVaultSecret = async function () {
-      const text = _g('vault-input').value.trim(); if (!text) return;
-      const item = { senderUid: appState.me.uid, senderName: appState.me.displayName, text, createdAt: Date.now(), holds: {} };
-      _g('vault-input').value = '';
-      if (cloud()) { try { await addDoc(collection(db, ...DATA(), `orbit_vault_${appState.me.roomCode}`), item); } catch (e) { showToast('Could not seal', 'Try again.', 'key-round'); } }
-      else { VAULT.items.unshift({ id: 'local-' + item.createdAt, ...item }); renderVaultSecrets(); }
-      playChime('soft'); showToast('Sealed', 'It opens only when two thumbs hold together.', 'key-round');
-    };
-    window.deleteVaultSecret = async function (id) {
-      VAULT.items = VAULT.items.filter((v) => v.id !== id); renderVaultSecrets();
-      if (cloud()) { try { await deleteDoc(doc(db, ...DATA(), `orbit_vault_${appState.me.roomCode}`, id)); } catch (e) {} }
-    };
-    function renderVaultSecrets() {
-      const list = _g('vault-list'); if (!list) return;
-      VAULT.since = {};
-      list.innerHTML = VAULT.items.length ? VAULT.items.map((v) => `<div class="vault-card rounded-2xl p-3" data-id="${v.id}">
-        <div id="vi-${v.id}" class="vault-ink blurred" data-text="${escWall(v.text)}">${glyphs(v.text.length)}</div>
-        <div class="flex items-center justify-between mt-2 gap-2"><div class="font-mono text-[10px]" style="color: var(--text-secondary);">From ${escWall(v.senderUid === appState.me.uid ? 'you' : v.senderName)}${v.senderUid === appState.me.uid ? '' : ''}</div>
-        <div class="flex items-center gap-2">${v.senderUid === appState.me.uid ? `<button type="button" onclick="deleteVaultSecret('${v.id}')" class="font-mono text-[10px] underline" style="color: var(--text-muted);">Delete</button>` : ''}
-        <div class="ring" id="ro-${v.id}" title="Other thumbs"></div><button type="button" class="ring ring-me" data-vid="${v.id}" aria-label="Hold to decrypt"></button></div></div>
-        <div class="vault-prog"><i id="vp-${v.id}"></i></div></div>`).join('') : '<div class="font-sans text-[11px] text-center py-1" style="color: var(--text-muted);">No secrets in the vault yet.</div>';
-      list.querySelectorAll('.ring-me').forEach((b) => {
-        const id = b.dataset.vid;
-        b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); vaultHold(id, true); });
-        ['pointerup', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => vaultHold(id, false)));
-        b.addEventListener('contextmenu', (e) => e.preventDefault());
-      });
-    }
-    function vaultHold(id, on) {
-      const ref = cloud() ? doc(db, ...DATA(), `orbit_vault_${appState.me.roomCode}`, id) : null, uid = appState.me.uid;
-      clearInterval(VAULT.hbt);
-      const it = VAULT.items.find((v) => v.id === id); if (!it) return;
-      const write = (t) => { it.holds = { ...(it.holds || {}), [uid]: t }; if (ref) updateDoc(ref, { [`holds.${uid}`]: t }).catch(() => {}); };
-      if (on) { VAULT.hold = id; write(Date.now()); VAULT.hbt = setInterval(() => write(Date.now()), 800); }
-      else { VAULT.hold = null; write(0); }
-    }
-    function updateVaultState() {
-      if (!VAULT.items.length || _g('tab-drops').classList.contains('hidden')) return;
-      const now = Date.now(), me = appState.me.uid;
-      VAULT.items.forEach((v) => {
-        const ink = _g('vi-' + v.id); if (!ink) return;
-        const holders = Object.entries(v.holds || {}).filter(([, t]) => t && now - t < 3000).map(([u]) => u);
-        const cond = holders.length >= 2 && holders.includes(v.senderUid);
-        const ro = _g('ro-' + v.id); if (ro) ro.classList.toggle('live', holders.some((u) => u !== me));
-        const mine = document.querySelector(`.ring-me[data-vid="${v.id}"]`); if (mine) mine.classList.toggle('live', holders.includes(me));
-        if (cond) { if (!VAULT.since[v.id]) VAULT.since[v.id] = now; } else { VAULT.since[v.id] = 0; }
-        const pr = cond ? Math.min(1, (now - VAULT.since[v.id]) / 3000) : 0;
-        const bar = _g('vp-' + v.id); if (bar) bar.style.width = (pr * 100) + '%';
-        if (cond && pr > 0 && pr < 1 && navigator.vibrate) navigator.vibrate(15 + pr * 30);
-        const open = pr >= 1;
-        if (open && ink.classList.contains('blurred')) { ink.textContent = v.text; ink.classList.remove('blurred'); if (navigator.vibrate) navigator.vibrate([60, 40, 90]); playChime('pulse'); }
-        if (!open && !ink.classList.contains('blurred')) { ink.textContent = glyphs(v.text.length); ink.classList.add('blurred'); }
-      });
-    }
-    window.stampWax = async function () {
-      const text = (_g('wax-input').value || '').trim(); if (!text) return;
-      const { key } = weekInfo(), uid = appState.me.uid, ans = { text, name: appState.me.displayName, at: Date.now() };
-      const prompt = PROMPTS[weekInfo().n % PROMPTS.length];
-      WAX.docs[key] = { prompt, answers: { ...((WAX.docs[key] || {}).answers || {}), [uid]: ans } };
-      renderWaxSeal(); playChime('soft');
-      if (cloud()) { try { await setDoc(doc(db, ...DATA(), `orbit_wax_${appState.me.roomCode}`, key), { prompt, answers: { [uid]: ans } }, { merge: true }); } catch (e) { showToast('Could not stamp', 'Try again.', 'stamp'); } }
-    };
-    function renderWaxSeal() {
-      const box = _g('wax-box'); if (!box) return;
-      const { key, n } = weekInfo(), prompt = PROMPTS[n % PROMPTS.length], data = WAX.docs[key] || { answers: {} };
-      const ans = data.answers || {}, me = appState.me.uid;
-      const members = [{ uid: me, displayName: appState.me.displayName }, ...appState.members];
-      const sealed = members.filter((m) => ans[m.uid]), iSealed = !!ans[me], all = members.length > 1 && sealed.length >= members.length;
-      const dots = members.map((m) => `<div class="flex flex-col items-center gap-1"><div class="wax ${ans[m.uid] ? '' : 'empty'}" style="width:36px;height:36px;font-size:1rem">${ans[m.uid] ? 'O' : ''}</div><span class="font-mono text-[9px] truncate max-w-[52px]" style="color: var(--text-muted);">${escWall((m.uid === me ? 'You' : getResolvedMemberName(m)).slice(0, 8))}</span></div>`).join('');
-      let body;
-      if (!iSealed) body = `<textarea id="wax-input" maxlength="300" rows="3" placeholder="Your answer stays hidden until everyone stamps..." class="w-full px-3.5 py-2.5 rounded-xl font-hand text-2xl outline-none border" style="background: var(--bg-subcard); border-color: var(--border-subtle); color: var(--text-primary);"></textarea><button type="button" onclick="stampWax()" class="primary-btn w-full py-2.5 rounded-2xl font-display font-bold text-xs flex items-center justify-center gap-2"><span class="wax" style="width:22px;height:22px;font-size:.7rem">O</span>Stamp my wax seal</button>`;
-      else if (!all) body = `<div class="flex justify-center gap-3 flex-wrap">${dots}</div><p class="font-sans text-[11px] text-center" style="color: var(--text-muted);">Sealed. ${members.length - sealed.length} more to stamp before the wax cracks.</p>`;
-      else {
-        const seenKey = `orbit_wax_seen_${appState.me.roomCode}_${key}`, burst = !localStorage.getItem(seenKey);
-        localStorage.setItem(seenKey, '1');
-        body = `<div class="space-y-2 ${burst ? 'wax-burst' : ''}">${members.map((m) => `<div class="subcard rounded-2xl p-3"><div class="font-mono text-[10px] mb-1" style="color: var(--accent-tangerine);">${escWall(ans[m.uid].name || getResolvedMemberName(m))}</div><div class="font-hand font-bold text-2xl leading-tight" style="color: var(--text-primary);">${escWall(ans[m.uid].text)}</div></div>`).join('')}</div>`;
-      }
-      const sig = [key, iSealed, all, sealed.length, members.length].join(':');
-      if (box.dataset.k === sig) return;
-      box.dataset.k = sig;
-      box.innerHTML = `<div class="font-hand font-bold text-2xl leading-tight mb-2" style="color: var(--text-primary);">“${escWall(prompt)}”</div>${body}`;
-    }
-
     function enterOrbitWorkspace() {
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
@@ -3740,8 +3249,6 @@
       renderAllViews();
       refreshNotifUI();
       if (notifOn()) { registerOrbitSW().then(enablePush); }
-      startRitualListeners();
-      updateDewMoon();
       switchTab('partner');
     }
 
@@ -3760,7 +3267,6 @@
        5. REAL-TIME SYNC (DUO & GROUP + STRICT VIBE/PULSE NOTIFICATIONS)
        ======================================================================== */
     function detachAllListeners() {
-      stopRitualListeners();
       if (unsubMembers) { unsubMembers(); unsubMembers = null; }
       if (unsubPolaroids) { unsubPolaroids(); unsubPolaroids = null; }
       if (unsubPulses) { unsubPulses(); unsubPulses = null; }
@@ -4865,8 +4371,6 @@
         doodleId: appState.me.doodleId || 'heart-orbit',
         imageData: selectedImageBase64 || null,
         isVideo: !!selectedVideo,
-        whisperData: selectedWhisper ? selectedWhisper.data : null,
-        whisperMs: selectedWhisper ? selectedWhisper.ms : 0,
         createdAt: now,
         unlockAt,
         openedBy: [appState.me.uid]
@@ -5157,7 +4661,7 @@
         const deletable = canDeleteWallPolaroid(p);
 
         const card = document.createElement('div');
-        card.className = 'polaroid-frame wall-pol absolute cursor-grab active:cursor-grabbing ' + ageClass(p.createdAt);
+        card.className = 'polaroid-frame wall-pol absolute cursor-grab active:cursor-grabbing';
         card.style.width = `${WALL_CARD_W}px`;
         card.style.left = `${pos.x}px`;
         card.style.top = `${pos.y}px`;
@@ -5184,7 +4688,7 @@
 
         card.innerHTML = `
           <div class="washi-tape"></div>
-          ${deleteBadgeHtml}${p.whisperData ? WHISPER_BADGE : ''}
+          ${deleteBadgeHtml}
           <div class="relative aspect-square w-full overflow-hidden rounded-[1px] bg-[#1C1C1C]">${mediaHtml}</div>
           <div class="cap font-hand font-bold text-[#1C1C1C] truncate text-center">${escWall(isLocked ? 'Sealed' : p.caption)}</div>
         `;
@@ -5276,7 +4780,6 @@
       document.getElementById('inspect-day').textContent = d ? `${d.toLocaleDateString(undefined, { weekday: 'long' })} at ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : '';
       document.getElementById('inspect-from').textContent = `from ${senderName}`;
       document.getElementById('inspect-card').classList.remove('flipped');
-      setupInspectExtras(p);
       updateInspectDeleteButton();
       document.getElementById('inspect-modal').classList.remove('hidden');
       refreshIcons();
@@ -5291,7 +4794,6 @@
     };
 
     window.closeInspectModal = function () {
-      stopWhisperPlayback();
       currentInspectedPolaroidId = null;
       const iv = document.getElementById('inspect-video');
       iv.pause();
@@ -5320,8 +4822,7 @@
         }
       });
 
-      if (tabName === 'wall') { renderPolaroidWall(); if (wallView === 'chron') renderChronicle(); }
-      if (tabName === 'drops') renderRituals();
+      if (tabName === 'wall') renderPolaroidWall();
       if (tabName === 'profile') renderProfileTab();
       if (tabName === 'globe') renderGlobeTab();
       refreshIcons();
