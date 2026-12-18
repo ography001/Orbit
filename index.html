@@ -3623,7 +3623,7 @@
     window.requestBrowserNotifications = window.toggleNotifications;
 
     // After deploying the Cloudflare Worker, paste its URL here (see push-worker/SETUP.md)
-    const PUSH_WORKER_URL = 'https://orbi-push.raphaelblaze586.workers.dev/';
+    const PUSH_WORKER_URL = 'https://orbit-push.raphaelblaze586.workers.dev/';
 
     async function emitPush(type, title, body) {
       if (!cloud() || !appState.me.roomCode) return;
