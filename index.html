@@ -655,22 +655,26 @@
     <button type="button" class="primary-btn" id="orbit-offline-retry">Try again</button>
     <div class="offline-note" id="orbit-offline-note">Waiting for a signal…</div>
   </div>
-  <script>
+   <script>
     (function () {
       var el = document.getElementById('orbit-offline'); if (!el) return;
       var note = document.getElementById('orbit-offline-note');
       function back() { note.textContent = 'Back online, reconnecting…'; window.location.reload(); }
-      if (navigator.onLine === false) {
-        el.hidden = false; document.documentElement.classList.add('orbit-is-offline');
-        window.addEventListener('online', back);
+      function showOffline() {
+        el.hidden = false;
+        document.documentElement.classList.add('orbit-is-offline');
+        window.addEventListener('online', back, { once: true });
       }
-      document.getElementById('orbit-offline-retry').addEventListener('click', function () {
+      if (navigator.onLine === false) { showOffline(); }
+      window.addEventListener('offline', showOffline);
+      document.getElementById('orbit-offline-retry')?.addEventListener('click', function () {
         if (navigator.onLine) { back(); return; }
         note.textContent = 'Still no signal…';
         el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
       });
     })();
   </script>
+
 
   <!-- Incoming Pulse Aura Flash -->
   <div id="pulse-flash-overlay" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity duration-500"
@@ -3715,7 +3719,8 @@
     window.requestBrowserNotifications = window.toggleNotifications;
 
     // After deploying the Cloudflare Worker, paste its URL here (see push-worker/SETUP.md)
-    const PUSH_WORKER_URL = 'https://orbit-push.raphaelblaze586.workers.dev/';
+    const PUSH_WORKER_URL = 'https://orbit-doodle-chat.lovable.app/api/public/notify';
+
 
     async function emitPush(type, title, body) {
       if (!cloud() || !appState.me.roomCode) return;
@@ -6394,6 +6399,8 @@
         if (pendingId) { chatSending.add(pendingId); renderChatReceipts(); }
         try { await pending; } finally { if (pendingId) { chatSending.delete(pendingId); renderChatReceipts(); } }
         if (chatReply === reply) { chatReply = null; renderChatReply(); }
+                void emitPush('chat', 'New Orbit note', 'A little note is waiting.');
+
       } catch (err) {
         console.error('Chat send error:', err);
         input.value = text;
