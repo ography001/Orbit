@@ -3540,7 +3540,50 @@
     /* ========================================================================
        NOTIFICATIONS (service worker + Firebase Cloud Messaging) & WALL VIDEO
        ======================================================================== */
-    const notifOn = () => ('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('orbit_notif_on') === '1';
+      /* --- Capacitor & Web Notification Bridge --- */
+    const isCapacitor = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const getCapPush = () => window.Capacitor?.Plugins?.PushNotifications;
+
+    const notifOn = () => {
+      if (isCapacitor()) return localStorage.getItem('orbit_notif_on') === '1' && !!localStorage.getItem('orbit_fcm_token');
+      return ('Notification' in window) && Notification.permission === 'granted' && localStorage.getItem('orbit_notif_on') === '1';
+    };
+
+    let capPushListenersAttached = false;
+    function initCapacitorPush() {
+      const Push = getCapPush();
+      if (!isCapacitor() || !Push || capPushListenersAttached) return;
+      capPushListenersAttached = true;
+
+      Push.addListener('registration', async (token) => {
+        console.log('Capacitor native push token registered:', token.value);
+        localStorage.setItem('orbit_fcm_token', token.value);
+        localStorage.setItem('orbit_notif_on', '1');
+        if (cloud() && typeof acctRef === 'function') {
+          try {
+            await setDoc(acctRef(), { pushTokens: arrayUnion(token.value) }, { merge: true });
+          } catch (e) {
+            console.warn('Could not save native token to account:', e);
+          }
+        }
+        refreshNotifUI();
+      });
+
+      Push.addListener('registrationError', (err) => {
+        console.warn('Capacitor push registration error:', err);
+        showToast('Push registration failed', err.error || 'Check Google Play services on your device.', 'bell-off');
+      });
+
+      Push.addListener('pushNotificationReceived', (notification) => {
+        console.log('Push received in foreground:', notification);
+        playChime('pulse');
+      });
+
+      Push.addListener('pushNotificationActionPerformed', (action) => {
+        const target = action.notification?.data?.tab || 'chat';
+        if (typeof switchTab === 'function') switchTab(target);
+      });
+    }
 
     async function registerOrbitSW() {
       if (!('serviceWorker' in navigator)) return null;
@@ -3565,7 +3608,24 @@
 
     async function enablePush() {
       try {
-        if (!cloud() || !fbApp || !VAPID_KEY || VAPID_KEY.startsWith('PASTE')) return false;
+        if (!cloud() || !fbApp) return false;
+
+        // 1. In Capacitor APK: use native Android Push Notifications plugin
+        if (isCapacitor()) {
+          const Push = getCapPush();
+          if (!Push) return false;
+          initCapacitorPush();
+          let perm = await Push.checkPermissions();
+          if (perm.receive !== 'granted') {
+            perm = await Push.requestPermissions();
+          }
+          if (perm.receive !== 'granted') return false;
+          await Push.register();
+          return true;
+        }
+
+        // 2. In normal web browser: use Web Push Service Worker
+        if (!VAPID_KEY || VAPID_KEY.startsWith('PASTE')) return false;
         if (!(await fcmSupported())) return false;
         const reg = await registerOrbitSW();
         if (!reg) return false;
@@ -3579,35 +3639,66 @@
 
     async function disablePush() {
       const t = localStorage.getItem('orbit_fcm_token');
-      try { if (fbApp) await deleteToken(getMessaging(fbApp)); } catch (e) {}
+      if (isCapacitor()) {
+        const Push = getCapPush();
+        try { if (Push) await Push.removeAllDeliveredNotifications(); } catch (e) {}
+      } else {
+        try { if (fbApp) await deleteToken(getMessaging(fbApp)); } catch (e) {}
+      }
       try { if (cloud() && t) await updateDoc(acctRef(), { pushTokens: arrayRemove(t) }); } catch (e) {}
       localStorage.removeItem('orbit_fcm_token');
+      localStorage.setItem('orbit_notif_on', '0');
     }
 
     function refreshNotifUI() {
       const lab = document.getElementById('notif-state-label'), line = document.getElementById('notif-status-line');
       if (!lab) return;
+
+      if (isCapacitor()) {
+        const active = notifOn();
+        lab.textContent = active ? 'On' : 'Off';
+        if (line) line.textContent = active
+          ? 'You will be notified of pulses, vibes, drops and notes, even when Orbit is closed.'
+          : 'Turn on to get pulses, vibes, drops and notes as phone notifications.';
+        return;
+      }
+
       const blocked = ('Notification' in window) && Notification.permission === 'denied';
       lab.textContent = !('Notification' in window) ? 'N/A' : blocked ? 'Blocked' : notifOn() ? 'On' : 'Off';
       const pushReady = !!localStorage.getItem('orbit_fcm_token');
-      line.textContent = !('Notification' in window)
+      if (line) line.textContent = !('Notification' in window)
         ? 'This browser has no notifications. On iPhone, add Orbit to your Home Screen first.'
         : blocked ? 'Notifications are blocked. Allow them for this site in your browser settings.'
-        : notifOn() ? (pushReady ? 'You will be notified of pulses, vibes, drops and locations, even when Orbit is closed.' : 'On while Orbit is open in the background. Closed-app push needs the server setup.')
-        : 'Turn on to get pulses, vibes, drops and locations as phone notifications.';
+        : notifOn() ? (pushReady ? 'You will be notified of pulses, vibes, drops and notes, even when Orbit is closed.' : 'On while Orbit is open in the background.')
+        : 'Turn on to get pulses, vibes, drops and notes as phone notifications.';
     }
 
     window.toggleNotifications = async function () {
       if (notifOn()) {
-        localStorage.setItem('orbit_notif_on', '0');
-        await disablePush(); refreshNotifUI();
+        await disablePush();
+        refreshNotifUI();
         showToast('Notifications Off', 'You will only get in-app alerts.', 'bell-off');
         return;
       }
+
+      if (isCapacitor()) {
+        const pushed = await enablePush();
+        if (!pushed) {
+          showToast('Permission needed', 'Allow notifications in your phone settings for Orbit.', 'bell-off');
+          return;
+        }
+        localStorage.setItem('orbit_notif_on', '1');
+        refreshNotifUI();
+        playChime('pulse');
+        showToast('Notifications On', 'You will be notified even when Orbit is closed.', 'bell-ring');
+        return;
+      }
+
       if (!('Notification' in window)) {
         showToast('Not supported', 'On iPhone, add Orbit to your Home Screen first, then try again.', 'bell-off');
         return;
       }
+
       const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
       if (perm !== 'granted') {
         refreshNotifUI();
@@ -3617,7 +3708,8 @@
       localStorage.setItem('orbit_notif_on', '1');
       await registerOrbitSW();
       const pushed = await enablePush();
-      refreshNotifUI(); playChime('pulse');
+      refreshNotifUI();
+      playChime('pulse');
       showToast('Notifications On', pushed ? 'You will be notified even when Orbit is closed.' : 'Alerts work while Orbit is open in the background.', 'bell-ring');
     };
     window.requestBrowserNotifications = window.toggleNotifications;
