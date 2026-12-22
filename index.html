@@ -1177,9 +1177,10 @@
         </div>
         <div id="chat-typing" role="status" aria-live="polite" hidden></div>
         <div id="chat-reply-preview" class="hidden"></div>
-        <div class="flex items-center gap-1.5">
-        <input id="chat-input" type="text" maxlength="1000" autocomplete="off" placeholder="Scribble a note…" aria-label="Message"
-          class="flex-1 min-w-0 bg-transparent px-3 py-2 font-sans text-sm outline-none" style="color: var(--text-primary);">
+                <div class="flex items-end gap-1.5">
+        <textarea id="chat-input" rows="1" maxlength="10000" autocomplete="off" placeholder="Scribble a note…" aria-label="Message"
+          class="flex-1 min-w-0 bg-transparent px-3 py-2 font-sans text-sm outline-none resize-none max-h-32 leading-snug" style="color: var(--text-primary);"></textarea>
+
         <button type="submit" id="chat-send" aria-label="Send message" class="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center text-white transition active:scale-95" style="background: var(--accent-tangerine);">
           <i data-lucide="send-horizontal" class="w-4 h-4 chat-send-plane"></i>
           <i data-lucide="check" class="w-4 h-4 chat-send-check"></i>
@@ -6728,9 +6729,17 @@
       }
       chatTypingTimer = setTimeout(() => publishChatTyping(false), 3000);
     }
-    document.getElementById('chat-input')?.addEventListener('input', (event) => publishChatTyping(!!event.target.value.trim()));
+       document.getElementById('chat-input')?.addEventListener('input', (event) => {
+      publishChatTyping(!!event.target.value.trim());
+      event.target.style.height = 'auto';
+      event.target.style.height = Math.min(event.target.scrollHeight, 128) + 'px';
+    });
     document.getElementById('chat-input')?.addEventListener('blur', () => publishChatTyping(false));
-    document.getElementById('chat-input')?.addEventListener('keydown', (event) => { if (event.key === 'Escape' && chatEdit) { event.preventDefault(); cancelChatEdit(); } });
+    document.getElementById('chat-input')?.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && chatEdit) { event.preventDefault(); cancelChatEdit(); }
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); sendChatMessage(); }
+    });
+
     document.addEventListener('visibilitychange', () => { if (document.hidden) publishChatTyping(false); else publishChatReceipt(); });
     setInterval(renderChatTyping, 1000);
     // Keep the listener on the active room (handles login, room switches and sign-out).
