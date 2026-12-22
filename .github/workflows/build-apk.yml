@@ -53,7 +53,8 @@ jobs:
           node -e '
             const c = { appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: "www",
               plugins: { FirebaseAuthentication: { skipNativeAuth: true, providers: ["google.com"] } } };
-            if (process.env.APP_URL) c.server = { url: process.env.APP_URL, cleartext: true };
+                        if (process.env.APP_URL) c.server = { url: process.env.APP_URL, cleartext: true, errorPath: "index.html" };
+
             require("fs").writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));
           '
           npx cap add android
