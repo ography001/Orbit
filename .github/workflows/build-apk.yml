@@ -69,49 +69,41 @@ jobs:
           M=/tmp/cap/android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application#' $M
 
-      - name: Configure circular and adaptive Orbit icons
+            - name: Configure circular and adaptive Orbit icons
         run: |
           ICON="$GITHUB_WORKSPACE/$WEB_DIR/icon-512.png"
-          if [ ! -f "$ICON" ]; then
-            ICON="$GITHUB_WORKSPACE/icon-512.png"
-          fi
+          [ -f "$ICON" ] || ICON="$GITHUB_WORKSPACE/icon-512.png"
+
           if [ -f "$ICON" ]; then
             RES="/tmp/cap/android/app/src/main/res"
 
-            # 1. Circular icon for round launchers
-            magick "$ICON" \( +clone -alpha transparent -background none -fill white -draw "circle 256,256 256,0" \) -compose DstIn -composite /tmp/icon_round.png
-
-            # 2. Centered foreground for adaptive circle masks
-            magick "$ICON" -resize 360x360 -gravity center -background none -extent 512x512 /tmp/icon_foreground.png
-
-            # 3. Adaptive background color (#fff6eb)
+            # 1. Adaptive icon background color (#FFF6EB) and accent color
             mkdir -p "$RES/values"
             echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#FFF6EB</color><color name="orbit_accent">#F86A31</color></resources>' > "$RES/values/ic_launcher_background.xml"
 
-            # 4. Copy icons to all resolution folders
+            # 2. Copy icon into all launcher slots and foreground
             for d in "$RES"/mipmap-*; do
               [ -d "$d" ] || continue
               case "$d" in
                 *anydpi*) ;;
                 *)
                   cp "$ICON" "$d/ic_launcher.png"
-                  cp /tmp/icon_round.png "$d/ic_launcher_round.png"
-                  cp /tmp/icon_foreground.png "$d/ic_launcher_foreground.png"
+                  cp "$ICON" "$d/ic_launcher_round.png"
+                  cp "$ICON" "$d/ic_launcher_foreground.png"
                   ;;
               esac
             done
 
-            # 5. Adaptive Icon XML for modern circular masking
+            # 3. Ensure Adaptive Icon XMLs exist so Android masks it into a circle
             mkdir -p "$RES/mipmap-anydpi-v26"
             echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>' > "$RES/mipmap-anydpi-v26/ic_launcher.xml"
             cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
 
-                       # 6. Samsung Lock Screen & Status Bar white outline icon
+            # 4. Samsung / Android notification outline icon (native vector drawable)
             mkdir -p "$RES/drawable"
-            echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="15" fill="none" stroke="#ffffff" stroke-width="3.5"/><ellipse cx="32" cy="32" rx="27" ry="10" transform="rotate(-35 32 32)" fill="none" stroke="#ffffff" stroke-width="3"/><circle cx="53" cy="17" r="4.5" fill="#ffffff"/></svg>' > /tmp/orbit_outline.svg
-            magick -background none -density 300 /tmp/orbit_outline.svg -resize 96x96 "$RES/drawable/ic_stat_orbit.png"
+            echo '<?xml version="1.0" encoding="utf-8"?><vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="64" android:viewportHeight="64"><path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:pathData="M32,17 A15,15 0 1,0 32,47 A15,15 0 1,0 32,17" /><path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:pathData="M10,44 C15,31 49,20 54,20 C59,20 25,31 10,44 Z" /><path android:fillColor="#FFFFFF" android:pathData="M53,12.5 A4.5,4.5 0 1,0 53,21.5 A4.5,4.5 0 1,0 53,12.5" /></vector>' > "$RES/drawable/ic_stat_orbit.xml"
 
-            # 7. Tell Firebase / Android to use this outline icon for notifications
+            # 5. Tell Firebase / Android to use this outline icon for notifications
             M=/tmp/cap/android/app/src/main/AndroidManifest.xml
             sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_orbit" />\n    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/orbit_accent" />\n</application>#' $M
           fi
