@@ -69,13 +69,44 @@ jobs:
           M=/tmp/cap/android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application#' $M
 
-      - name: Use the Orbit icon
+                 - name: Configure circular and adaptive Orbit icons
         run: |
           ICON="$GITHUB_WORKSPACE/$WEB_DIR/icon-512.png"
-          if [ -f "$ICON" ]; then
-            for f in /tmp/cap/android/app/src/main/res/mipmap-*/ic_launcher*.png; do cp "$ICON" "$f"; done
-            rm -f /tmp/cap/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+          if [ ! -f "$ICON" ]; then
+            ICON="$GITHUB_WORKSPACE/icon-512.png"
           fi
+          if [ -f "$ICON" ]; then
+            RES="/tmp/cap/android/app/src/main/res"
+
+            # 1. Create a true circular icon for round launchers
+            magick "$ICON" \( +clone -alpha transparent -background none -fill white -draw "circle 256,256 256,0" \) -compose DstIn -composite /tmp/icon_round.png
+
+            # 2. Create centered foreground with safe padding for adaptive circle masks
+            magick "$ICON" -resize 360x360 -gravity center -background none -extent 512x512 /tmp/icon_foreground.png
+
+            # 3. Set adaptive icon background color to Orbit cream (#fff6eb)
+            mkdir -p "$RES/values"
+            echo '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#FFF6EB</color></resources>' > "$RES/values/ic_launcher_background.xml"
+
+            # 4. Copy icons to all resolution folders
+            for d in "$RES"/mipmap-*; do
+              [ -d "$d" ] || continue
+              case "$d" in
+                *anydpi*) ;;
+                *)
+                  cp "$ICON" "$d/ic_launcher.png"
+                  cp /tmp/icon_round.png "$d/ic_launcher_round.png"
+                  cp /tmp/icon_foreground.png "$d/ic_launcher_foreground.png"
+                  ;;
+              esac
+            done
+
+            # 5. Write the Adaptive Icon XML files so Android masks it into a circle
+            mkdir -p "$RES/mipmap-anydpi-v26"
+            echo '<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>' > "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+            cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          fi
+
 
       - name: Use the fixed Orbit signing key (needed for Google sign-in)
         run: |
