@@ -680,7 +680,7 @@
   <div id="pulse-flash-overlay" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity duration-500"
     style="background: radial-gradient(circle at center, rgb(var(--accent-rgb) / 0.34), transparent 72%);"></div>
 
-  <!-- Toast Notification Banner -->
+   <!-- Toast Notification Banner -->
   <div id="orbit-toast" class="fixed top-4 left-0 right-0 mx-auto z-50 hidden max-w-sm w-[92%] glass-panel rounded-2xl px-4 py-3 flex items-center gap-3 animate-pop-in">
     <div id="toast-icon-wrap" class="w-9 h-9 rounded-xl tangerine-pill flex items-center justify-center shrink-0">
       <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -689,7 +689,12 @@
       <div id="toast-title" class="font-display font-bold text-xs tracking-wide uppercase" style="color: var(--accent-tangerine);">Orbit Signal</div>
       <div id="toast-body" class="font-sans text-xs sm:text-sm truncate" style="color: var(--text-primary);"></div>
     </div>
+    <div id="toast-actions" class="flex items-center gap-1.5 shrink-0 hidden">
+      <button id="toast-reply-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg tangerine-pill">Reply</button>
+      <button id="toast-read-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg" style="background: rgb(var(--accent-rgb) / 0.14); color: var(--text-primary);">Read</button>
+    </div>
   </div>
+
 
   <!-- ========================================================================
        TWO-STEP ONBOARDING & AUTHENTICATION SCREEN
@@ -2622,16 +2627,37 @@
       } catch (e) {}
     }
 
-    function showToast(title, body, iconName = 'sparkles') {
+       function showToast(title, body, iconName = 'sparkles', actions = null) {
       const toast = document.getElementById('orbit-toast');
+      const actionsWrap = document.getElementById('toast-actions');
+      const replyBtn = document.getElementById('toast-reply-btn');
+      const readBtn = document.getElementById('toast-read-btn');
       document.getElementById('toast-title').textContent = title;
       document.getElementById('toast-body').textContent = body;
       document.getElementById('toast-icon-wrap').innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+      if (actions && actionsWrap) {
+        actionsWrap.classList.remove('hidden');
+        replyBtn.onclick = () => {
+          clearTimeout(toast._timer);
+          toast.classList.add('hidden');
+          if (actions.onReply) actions.onReply();
+        };
+        readBtn.onclick = () => {
+          clearTimeout(toast._timer);
+          toast.classList.add('hidden');
+          if (actions.onRead) actions.onRead();
+        };
+      } else if (actionsWrap) {
+        actionsWrap.classList.add('hidden');
+        replyBtn.onclick = null;
+        readBtn.onclick = null;
+      }
       refreshIcons();
       toast.classList.remove('hidden');
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.add('hidden'), 4000);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), actions ? 7000 : 4000);
     }
+
 
     function triggerPulseOrVibeAlert(title, body, iconName = 'sparkles', tag) {
       playChime(iconName === 'heart-pulse' ? 'pulse' : 'soft');
@@ -3581,7 +3607,6 @@
 
       Push.addListener('pushNotificationReceived', (notification) => {
         console.log('Push received in foreground:', notification);
-        playChime('pulse');
       });
 
       Push.addListener('pushNotificationActionPerformed', (action) => {
@@ -6197,14 +6222,14 @@
       });
     }
     // Tell the room how far this person has received notes, and read them when the chat is actually on screen.
-    function publishChatReceipt() {
+        function publishChatReceipt(forceRead = false) {
       if (!chatRoom || !rtdb || !chatReceiptsReady) return;
       const me = appState.me.uid || (currentUser && currentUser.uid);
       if (!me) return;
       let latest = 0;
       chatMessages.forEach((m) => { if (m.uid !== me && typeof m.ts === 'number' && m.ts > latest) latest = m.ts; });
       if (!latest) return;
-      const reading = appState.activeTab === 'chat' && document.visibilityState === 'visible';
+      const reading = forceRead || (appState.activeTab === 'chat' && document.visibilityState === 'visible');
       const next = { delivered: Math.max(chatReceiptMine.delivered, latest), read: reading ? Math.max(chatReceiptMine.read, latest) : chatReceiptMine.read };
       if (next.delivered === chatReceiptMine.delivered && next.read === chatReceiptMine.read) return;
       chatReceiptMine = next;
@@ -6356,7 +6381,15 @@
             if (appState.activeTab !== 'chat') {
               chatUnread += incoming.length; setChatBadge();
               const last = incoming[incoming.length - 1];
-              showToast(`${chatResolveName(last.uid, last.name)} passed a note`, last.text.slice(0, 80), 'message-circle');
+                            showToast(`${chatResolveName(last.uid, last.name)} passed a note`, last.text.slice(0, 80), 'message-circle', {
+                onReply: () => switchTab('chat'),
+                onRead: () => {
+                  chatUnread = 0;
+                  setChatBadge();
+                  publishChatReceipt(true);
+                }
+              });
+
             }
           }
           renderChatMessages(appState.activeTab === 'chat');
@@ -6400,7 +6433,9 @@
         if (pendingId) { chatSending.add(pendingId); renderChatReceipts(); }
         try { await pending; } finally { if (pendingId) { chatSending.delete(pendingId); renderChatReceipts(); } }
         if (chatReply === reply) { chatReply = null; renderChatReply(); }
-                void emitPush('chat', 'New Orbit note', 'A little note is waiting.');
+        const sender = appState.me.displayName || 'Your partner';
+        void emitPush('chat', sender, text.slice(0, 160));
+
 
       } catch (err) {
         console.error('Chat send error:', err);
