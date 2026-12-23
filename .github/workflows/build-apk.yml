@@ -8,10 +8,7 @@ on:
 env:
   APP_NAME: "Orbit"
   APP_ID: "com.orbit.app"
-  # Option A (recommended if your app has a server/login/database):
-  # put your live website address here and the APK opens it.
-  APP_URL: "https://ography001.github.io/Orbit/"                      # e.g. https://my-chat-app.example.com
-  # Option B: leave APP_URL empty and the APK bundles your built site.
+  APP_URL: "https://ography001.github.io/Orbit/"
 
 jobs:
   build:
@@ -52,24 +49,21 @@ jobs:
           mkdir -p www && cp -r "$GITHUB_WORKSPACE/$WEB_DIR/." www/
           node -e '
             const c = { appId: process.env.APP_ID, appName: process.env.APP_NAME, webDir: "www",
-              plugins: { FirebaseAuthentication: { skipNativeAuth: true, providers: ["google.com"] } } };
-                        if (process.env.APP_URL) c.server = { url: process.env.APP_URL, cleartext: true, errorPath: "index.html" };
-
+              plugins: { PushNotifications: { presentationOptions: ["badge", "sound"] }, FirebaseAuthentication: { skipNativeAuth: true, providers: ["google.com"] } } };
+            if (process.env.APP_URL) c.server = { url: process.env.APP_URL, cleartext: true, errorPath: "index.html" };
             require("fs").writeFileSync("capacitor.config.json", JSON.stringify(c, null, 2));
           '
           npx cap add android
-          # Firebase settings for the Android app (download from Firebase console)
           cp "$GITHUB_WORKSPACE/google-services.json" android/app/google-services.json
-          # Turn on Google sign-in inside the sign-in plugin
           sed -i '0,/ext {/s//ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
           npx cap sync android
 
-      - name: Allow camera, microphone and internet
+      - name: Allow camera, microphone and Android notifications
         run: |
           M=/tmp/cap/android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application#' $M
 
-            - name: Configure circular and adaptive Orbit icons
+      - name: Configure circular and adaptive Orbit icons
         run: |
           ICON="$GITHUB_WORKSPACE/$WEB_DIR/icon-512.png"
           [ -f "$ICON" ] || ICON="$GITHUB_WORKSPACE/icon-512.png"
@@ -107,9 +101,6 @@ jobs:
             M=/tmp/cap/android/app/src/main/AndroidManifest.xml
             sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_orbit" />\n    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/orbit_accent" />\n</application>#' $M
           fi
-
-
-
 
       - name: Use the fixed Orbit signing key (needed for Google sign-in)
         run: |
