@@ -69,7 +69,7 @@ jobs:
           M=/tmp/cap/android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA"/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>\n    <application#' $M
 
-            - name: Configure circular and adaptive Orbit icons
+      - name: Configure circular and adaptive Orbit icons
         run: |
           ICON="$GITHUB_WORKSPACE/$WEB_DIR/icon-512.png"
           if [ ! -f "$ICON" ]; then
