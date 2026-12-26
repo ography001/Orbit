@@ -3748,12 +3748,13 @@
     const PUSH_WORKER_URL = 'https://orbit-doodle-chat.lovable.app/api/public/notify';
 
 
-    async function emitPush(type, title, body) {
+       async function emitPush(type, title, body, extra) {
       if (!cloud() || !appState.me.roomCode) return;
       try {
         const evRef = await addDoc(collection(db, ...DATA(), 'orbit_events'), {
-          room: appState.me.roomCode, type, fromUid: appState.me.uid, title, body, createdAt: Date.now()
+          room: appState.me.roomCode, type, fromUid: appState.me.uid, title, body, ...(extra || {}), createdAt: Date.now()
         });
+
         if (PUSH_WORKER_URL && currentUser && typeof currentUser.getIdToken === 'function') {
           currentUser.getIdToken().then((tok) => fetch(PUSH_WORKER_URL, {
             method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
@@ -6434,7 +6435,7 @@
         try { await pending; } finally { if (pendingId) { chatSending.delete(pendingId); renderChatReceipts(); } }
         if (chatReply === reply) { chatReply = null; renderChatReply(); }
         const sender = appState.me.displayName || 'Your partner';
-        void emitPush('chat', sender, text.slice(0, 160));
+                void emitPush('chat', sender, text.slice(0, 160), pendingId ? { messageId: pendingId } : undefined);
 
 
       } catch (err) {
