@@ -101,6 +101,15 @@ jobs:
             M=/tmp/cap/android/app/src/main/AndroidManifest.xml
             sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_orbit" />\n    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/orbit_accent" />\n</application>#' $M
           fi
+      - name: Add interactive chat notification actions
+        run: |
+          mkdir -p /tmp/cap/android/app/src/main/java/com/orbit/app
+          cp "$GITHUB_WORKSPACE/android-notifications/"*.java /tmp/cap/android/app/src/main/java/com/orbit/app/
+          G=/tmp/cap/android/app/build.gradle
+          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "androidx.work:work-runtime:2.9.1"/' "$G"
+          M=/tmp/cap/android/app/src/main/AndroidManifest.xml
+          grep -q 'xmlns:tools=' "$M" || sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #' "$M"
+          sed -i 's#</application>#    <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />\n    <service android:name=".OrbitMessagingService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter></service>\n    <receiver android:name=".OrbitNotificationReceiver" android:exported="false" />\n</application>#' "$M"
 
       - name: Use the fixed Orbit signing key (needed for Google sign-in)
         run: |
