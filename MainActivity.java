@@ -1,12 +1,10 @@
 package com.slipjet.game;
 
 import android.app.Activity;
-import android.os.Build;
-import android.view.InputDevice;
-import android.view.KeyEvent;
-import android.view.MotionEvent;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -28,8 +26,6 @@ public class MainActivity extends Activity {
     private volatile DatagramSocket udp;
     private final Map<Integer,Peer> peers = new ConcurrentHashMap<>();
     private volatile String info = "";
-    private boolean captured;               // mouse is locked to the game
-    private int buttons;                    // mouse buttons held while locked
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -42,7 +38,6 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Lan(), "LAN");
         setContentView(web);
-        if (Build.VERSION.SDK_INT >= 26) web.setOnCapturedPointerListener((v, e) -> { onMouse(e); return true; });
         web.loadUrl("file:///android_asset/index.html");
     }
 
@@ -50,46 +45,6 @@ public class MainActivity extends Activity {
         super.onWindowFocusChanged(focus);
         if (focus) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
-    }
-
-    private void call(String code) { web.evaluateJavascript(code, null); }
-
-    /** Mouse events while locked: movement is relative, so it never stops at an edge. */
-    private void onMouse(MotionEvent e) {
-        int action = e.getActionMasked();
-        if (action == MotionEvent.ACTION_SCROLL) { call("onNativeWheel()"); return; }
-        if (action == MotionEvent.ACTION_MOVE || action == MotionEvent.ACTION_HOVER_MOVE) {
-            boolean pad = e.isFromSource(InputDevice.SOURCE_TOUCHPAD);
-            int ax = pad ? MotionEvent.AXIS_RELATIVE_X : MotionEvent.AXIS_X;
-            int ay = pad ? MotionEvent.AXIS_RELATIVE_Y : MotionEvent.AXIS_Y;
-            float dx = e.getAxisValue(ax), dy = e.getAxisValue(ay);
-            for (int h = 0; h < e.getHistorySize(); h++) {
-                dx += e.getHistoricalAxisValue(ax, h);
-                dy += e.getHistoricalAxisValue(ay, h);
-            }
-            float d = getResources().getDisplayMetrics().density;
-            if (dx != 0 || dy != 0) call("onNativeMouse(" + (dx / d) + "," + (dy / d) + ")");
-        }
-        int now = e.getButtonState(), changed = now ^ buttons;
-        buttons = now;
-        if ((changed & MotionEvent.BUTTON_PRIMARY) != 0) call("onNativeButton(0," + ((now & MotionEvent.BUTTON_PRIMARY) != 0) + ")");
-        if ((changed & MotionEvent.BUTTON_SECONDARY) != 0) call("onNativeButton(2," + ((now & MotionEvent.BUTTON_SECONDARY) != 0) + ")");
-    }
-
-    @Override public void onPointerCaptureChanged(boolean has) {
-        captured = has;
-        buttons = 0;
-        if (web != null) call("window.onNativeLock&&onNativeLock(" + has + ")");
-    }
-
-    // Esc (sent as Back on some devices) pauses the game instead of closing the app
-    @Override public boolean dispatchKeyEvent(KeyEvent e) {
-        int k = e.getKeyCode();
-        if (captured && Build.VERSION.SDK_INT >= 26 && (k == KeyEvent.KEYCODE_ESCAPE || k == KeyEvent.KEYCODE_BACK)) {
-            if (e.getAction() == KeyEvent.ACTION_UP) web.releasePointerCapture();
-            return true;
-        }
-        return super.dispatchKeyEvent(e);
     }
 
     @Override protected void onDestroy() { stopLan(); web.destroy(); super.onDestroy(); }
@@ -134,14 +89,61 @@ public class MainActivity extends Activity {
         js(gen, "onNetGone", String.valueOf(pid), "");
     }
 
+    /** Raw mouse input while playing: the cursor is hidden and never stops at the screen edge. */
+    private void capture(boolean on) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        turnX = turnY = 0;
+        if (!on) { web.releasePointerCapture(); return; }
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
+        web.setOnCapturedPointerListener((v, e) -> {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_MOVE) {
+                float x = 0, y = 0;
+                for (int i = 0; i < e.getHistorySize(); i++) {
+                    x += e.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_X, i);
+                    y += e.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_Y, i);
+                }
+                x += e.getAxisValue(MotionEvent.AXIS_RELATIVE_X);
+                y += e.getAxisValue(MotionEvent.AXIS_RELATIVE_Y);
+                turnX += x;
+                turnY += y;
+                turn();
+            } else if (a == MotionEvent.ACTION_BUTTON_PRESS || a == MotionEvent.ACTION_BUTTON_RELEASE) {
+                int b = e.getActionButton() == MotionEvent.BUTTON_PRIMARY ? 0 : 2;
+                page("onNativeButton(" + b + "," + (a == MotionEvent.ACTION_BUTTON_PRESS) + ")");
+            } else if (a == MotionEvent.ACTION_SCROLL) {
+                page("onNativeWheel()");
+            }
+            return true;
+        });
+        web.requestPointerCapture();
+    }
+
+    private float turnX, turnY;
+    private boolean turning;
+
+    /** Only one movement is ever on its way to the page; the rest add up meanwhile, so nothing queues. */
+    private void turn() {
+        if (turning || (turnX == 0 && turnY == 0)) return;
+        turning = true;
+        String call = "window.onNativeMouse&&onNativeMouse(" + turnX + "," + turnY + ")";
+        turnX = turnY = 0;
+        web.evaluateJavascript(call, done -> {
+            turning = false;
+            turn();
+        });
+    }
+
+    private void page(String call) { web.evaluateJavascript("window." + call, null); }
+
+    @Override public void onPointerCaptureChanged(boolean on) {
+        super.onPointerCaptureChanged(on);
+        page("onNativeLock&&onNativeLock(" + on + ")");
+    }
+
     class Lan {
-        @JavascriptInterface public void capture(boolean on) {
-            runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT < 26) return;
-                if (on) { web.requestFocus(); web.requestPointerCapture(); }
-                else web.releasePointerCapture();
-            });
-        }
+        @JavascriptInterface public void capture(boolean on) { runOnUiThread(() -> MainActivity.this.capture(on)); }
         @JavascriptInterface public void stop() { stopLan(); }
         @JavascriptInterface public void info(String json) { info = json; }
         @JavascriptInterface public void kick(int pid) { Peer p = peers.get(pid); if (p != null) p.close(); }
